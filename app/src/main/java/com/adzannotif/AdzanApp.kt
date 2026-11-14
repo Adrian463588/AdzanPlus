@@ -5,6 +5,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.adzannotif.platform.worker.PrayerSyncWorker
 import com.adzannotif.platform.alarm.AlarmScheduler
+import com.adzannotif.platform.security.AppSecurityVerifier
 import com.adzannotif.presentation.widget.PrayerTimesWidgetReceiver
 import com.adzannotif.widget.AstronomyWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,9 @@ class AdzanApp : Application(), Configuration.Provider {
     @Inject
     lateinit var alarmScheduler: AlarmScheduler
 
+    @Inject
+    lateinit var securityVerifier: AppSecurityVerifier
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
@@ -29,6 +33,9 @@ class AdzanApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
+        // Enforce runtime integrity and anti-tampering guards on release builds
+        securityVerifier.enforcePolicy(this, isReleaseMode = !BuildConfig.DEBUG)
+
         // Enqueue daily midnight reconciliation worker
         PrayerSyncWorker.enqueuePeriodicWork(this)
         
