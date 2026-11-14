@@ -178,9 +178,12 @@ class AppSecurityVerifier @Inject constructor() {
     }
 
     /**
-     * Inspects /proc/self/maps to detect loaded dynamic instrumentation libraries (Frida, Xposed, etc.).
+     * Inspects /proc/self/maps and checks default Frida listening ports to detect
+     * loaded dynamic instrumentation libraries (Frida, Xposed, Substrate).
      */
     fun isHookingArtifactPresent(): Boolean {
+        if (isFridaPortListening()) return true
+
         return try {
             val mapsFile = File("/proc/self/maps")
             if (!mapsFile.exists() || !mapsFile.canRead()) return false
@@ -198,6 +201,23 @@ class AppSecurityVerifier @Inject constructor() {
         } catch (_: Exception) {
             false
         }
+    }
+
+    /**
+     * Checks if a local Frida server is actively listening on standard ports (27042, 27043).
+     */
+    fun isFridaPortListening(): Boolean {
+        for (port in listOf(27042, 27043)) {
+            try {
+                java.net.Socket().use { socket ->
+                    socket.connect(java.net.InetSocketAddress("127.0.0.1", port), 50)
+                    return true
+                }
+            } catch (_: Exception) {
+                // Port closed or unreachable, expected on clean environments
+            }
+        }
+        return false
     }
 
     /**
