@@ -1,9 +1,14 @@
 package com.adzannotif.presentation.alarm
 
 import android.app.KeyguardManager
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -74,6 +79,27 @@ class AlarmFullscreenActivity : ComponentActivity() {
     @Inject
     lateinit var alarmRepository: AlarmRepository
 
+    private val powerButtonDetector = com.adzannotif.platform.audio.PowerButtonDoublePressDetector()
+    private var isReceiverRegistered = false
+
+    private val alarmDismissReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                com.adzannotif.platform.receiver.StopAdhanReceiver.ACTION_STOP_ADHAN -> {
+                    finish()
+                }
+                Intent.ACTION_SCREEN_OFF, Intent.ACTION_SCREEN_ON -> {
+                    val now = SystemClock.elapsedRealtime()
+                    if (powerButtonDetector.registerScreenToggle(now)) {
+                        AdhanPlaybackService.stop(this@AlarmFullscreenActivity)
+                        audioGateway.stop()
+                        finish()
+                    }
+                }
+            }
+        }
+    }
+
     companion object {
         const val EXTRA_PRAYER_NAME = "extra_prayer_name"
         const val EXTRA_PRAYER_TITLE = "extra_prayer_title"
@@ -83,6 +109,16 @@ class AlarmFullscreenActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         turnScreenOnAndShowOnLockScreen()
+
+        if (!isReceiverRegistered) {
+            val filter = IntentFilter().apply {
+                addAction(com.adzannotif.platform.receiver.StopAdhanReceiver.ACTION_STOP_ADHAN)
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+            }
+            registerReceiver(alarmDismissReceiver, filter)
+            isReceiverRegistered = true
+        }
 
         val prayer = intent.getStringExtra(EXTRA_PRAYER_NAME)
             ?.let { name -> runCatching { Prayer.valueOf(name) }.getOrNull() }
@@ -139,6 +175,24 @@ class AlarmFullscreenActivity : ComponentActivity() {
                         WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             )
         }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+            AdhanPlaybackService.stop(this)
+            audioGateway.stop()
+            finish()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onDestroy() {
+        if (isReceiverRegistered) {
+            runCatching { unregisterReceiver(alarmDismissReceiver) }
+            isReceiverRegistered = false
+        }
+        super.onDestroy()
     }
 }
 
@@ -284,6 +338,15 @@ fun AlarmFullscreenScreen(
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(stringResource(R.string.alarm_snooze))
                 }
+
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Klik 2x tombol power untuk mematikan adzan",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.6f),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }

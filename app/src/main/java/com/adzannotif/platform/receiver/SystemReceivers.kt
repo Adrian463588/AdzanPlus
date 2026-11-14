@@ -159,13 +159,28 @@ class StopAdhanReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_STOP_ADHAN) {
-            Log.d("StopAdhanReceiver", "Stopping adhan playback")
+            Log.d("StopAdhanReceiver", "Stopping adhan playback and cancelling vibration")
             AdhanPlaybackService.stop(context)
             audioGateway.stop()
+
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager
+                vm?.defaultVibrator ?: context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            }
+            vibrator?.cancel()
+
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
             val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
             if (notificationId != -1) {
-                val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
                 notificationManager.cancel(notificationId)
+            } else {
+                for (p in com.adzannotif.core.prayer.Prayer.values()) {
+                    notificationManager.cancel(com.adzannotif.platform.notification.NotificationHelper.NOTIFICATION_ID_ADHAN + p.ordinal)
+                    notificationManager.cancel(com.adzannotif.platform.notification.NotificationHelper.NOTIFICATION_ID_ADHAN + p.ordinal + 5000)
+                }
             }
         }
     }

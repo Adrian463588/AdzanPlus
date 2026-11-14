@@ -98,6 +98,15 @@ class AlarmReceiver : BroadcastReceiver() {
                                 locationName = locationName,
                                 vibrate = config.isVibrate,
                             )
+                            // Start alert session so power button double-press can dismiss beep
+                            AdhanPlaybackService.start(
+                                context = context,
+                                voice = null,
+                                customUriString = null,
+                                prayer = prayer,
+                                prayerTitle = prayerTitle,
+                                locationName = locationName,
+                            )
                         }
                         AdhanSoundType.SILENT -> {
                             notificationGateway.showSilentNotification(
@@ -106,6 +115,17 @@ class AlarmReceiver : BroadcastReceiver() {
                                 locationName = locationName,
                                 vibrate = config.isVibrate,
                             )
+                            // Start alert session so power button double-press can dismiss vibration
+                            if (config.isVibrate) {
+                                AdhanPlaybackService.start(
+                                    context = context,
+                                    voice = null,
+                                    customUriString = null,
+                                    prayer = prayer,
+                                    prayerTitle = prayerTitle,
+                                    locationName = locationName,
+                                )
+                            }
                         }
                     }
 
