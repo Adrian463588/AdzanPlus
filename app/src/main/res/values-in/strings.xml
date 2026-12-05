@@ -50,6 +50,8 @@
     <string name="alarm_dismiss">Matikan adzan</string>
     <string name="alarm_snooze">Tunda 10 menit</string>
     <string name="alarm_snooze_title">Tunda: %1$s</string>
+    <string name="alarm_call_header">PANGGILAN ADZAN</string>
+    <string name="alarm_power_double_press_hint">Klik 2x tombol power untuk mematikan adzan</string>
 
     <!-- Prayers -->
     <string name="prayer_imsak">Imsak</string>
@@ -300,6 +302,11 @@
     <string name="astronomy_widget_blue_label">Blue</string>
     <string name="astronomy_widget_moonrise_label">Terbit</string>
     <string name="astronomy_widget_moonset_label">Terbenam</string>
+    <string name="astronomy_widget_illumination">Iluminasi: %1$s</string>
+    <string name="astronomy_widget_light_windows">%1$s: Pagi %2$s • Sore %3$s</string>
+    <string name="astronomy_widget_perigee">Perigee</string>
+    <string name="astronomy_widget_apogee">Apogee</string>
+    <string name="astronomy_widget_moon_schedule">Terbit: %1$s • Terbenam: %2$s • %3$s</string>
 
     <string name="sun_card_morning_label">Pagi: %1$s</string>
     <string name="sun_card_evening_label">Sore: %1$s</string>

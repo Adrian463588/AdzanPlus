@@ -51,6 +51,8 @@
     <string name="alarm_dismiss">Stop adhan</string>
     <string name="alarm_snooze">Snooze 10 minutes</string>
     <string name="alarm_snooze_title">Snooze: %1$s</string>
+    <string name="alarm_call_header">ADHAN CALL</string>
+    <string name="alarm_power_double_press_hint">Double-press power button to stop adhan</string>
 
     <!-- Prayers -->
     <string name="prayer_imsak">Imsak</string>
@@ -301,6 +303,11 @@
     <string name="astronomy_widget_blue_label">Blue</string>
     <string name="astronomy_widget_moonrise_label">Rise</string>
     <string name="astronomy_widget_moonset_label">Set</string>
+    <string name="astronomy_widget_illumination">Illumination: %1$s</string>
+    <string name="astronomy_widget_light_windows">%1$s: Morning %2$s • Evening %3$s</string>
+    <string name="astronomy_widget_perigee">Perigee</string>
+    <string name="astronomy_widget_apogee">Apogee</string>
+    <string name="astronomy_widget_moon_schedule">Rise: %1$s • Set: %2$s • %3$s</string>
 
     <string name="sun_card_morning_label">Morning: %1$s</string>
     <string name="sun_card_evening_label">Evening: %1$s</string>

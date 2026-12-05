@@ -154,6 +154,7 @@ class StopAdhanReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_STOP_ADHAN = "com.adzannotif.ACTION_STOP_ADHAN"
+        const val ACTION_ADHAN_DISMISSED = "com.adzannotif.ACTION_ADHAN_DISMISSED"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
     }
 
@@ -182,6 +183,8 @@ class StopAdhanReceiver : BroadcastReceiver() {
                     notificationManager.cancel(com.adzannotif.platform.notification.NotificationHelper.NOTIFICATION_ID_ADHAN + p.ordinal + 5000)
                 }
             }
+
+            context.sendBroadcast(Intent(ACTION_ADHAN_DISMISSED).setPackage(context.packageName))
         }
     }
 }

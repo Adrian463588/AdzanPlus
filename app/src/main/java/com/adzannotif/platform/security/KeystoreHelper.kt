@@ -11,11 +11,20 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
+ * Abstraction over AES-GCM key storage and encryption/decryption so vault callers
+ * remain testable on JVM without Android Keystore runtime dependencies.
+ */
+interface CipherVault {
+    fun encrypt(alias: String, plaintext: ByteArray): Pair<ByteArray, ByteArray>
+    fun decrypt(alias: String, iv: ByteArray, ciphertext: ByteArray): ByteArray
+}
+
+/**
  * Hardware-backed Android Keystore helper for local offline cryptographic operations.
  * Protects local sensitive data and keys according to OWASP MASVS-CRYPTO standards.
  */
 @Singleton
-class KeystoreHelper @Inject constructor() {
+class KeystoreHelper @Inject constructor() : CipherVault {
 
     companion object {
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
@@ -61,7 +70,7 @@ class KeystoreHelper @Inject constructor() {
      * Encrypts plaintext bytes using AES-GCM-256.
      * Returns a pair of (Initialization Vector, Ciphertext).
      */
-    fun encrypt(alias: String, plaintext: ByteArray): Pair<ByteArray, ByteArray> {
+    override fun encrypt(alias: String, plaintext: ByteArray): Pair<ByteArray, ByteArray> {
         val secretKey = getOrCreateSecretKey(alias)
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, secretKey)
@@ -73,7 +82,7 @@ class KeystoreHelper @Inject constructor() {
     /**
      * Decrypts ciphertext bytes using AES-GCM-256 and the provided IV.
      */
-    fun decrypt(alias: String, iv: ByteArray, ciphertext: ByteArray): ByteArray {
+    override fun decrypt(alias: String, iv: ByteArray, ciphertext: ByteArray): ByteArray {
         val secretKey = getOrCreateSecretKey(alias)
         val cipher = Cipher.getInstance(TRANSFORMATION)
         val spec = GCMParameterSpec(GCM_TAG_LENGTH, iv)

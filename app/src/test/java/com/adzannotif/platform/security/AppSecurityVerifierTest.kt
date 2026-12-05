@@ -89,4 +89,45 @@ class AppSecurityVerifierTest {
         val isHooked = securityVerifier.isHookingArtifactPresent()
         assertFalse(isHooked)
     }
+
+    @Test
+    fun testProcNetFridaPortDetection_detectsListeningLoopbackAndWildcard() {
+        val procNetWithFridaV4 = """
+              sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+               0: 0100007F:69A2 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 12345
+        """.trimIndent()
+        assertTrue(AppSecurityVerifier.hasListeningPortInProcNet(procNetWithFridaV4))
+
+        val procNetWithAltFridaWildcard = """
+              sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+               0: 00000000:69A3 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 12346
+        """.trimIndent()
+        assertTrue(AppSecurityVerifier.hasListeningPortInProcNet(procNetWithAltFridaWildcard))
+
+        val procNetWithFridaV6Loopback = """
+              sl  local_address                         remote_address                        st
+               0: 00000000000000000000000001000000:69A2 00000000000000000000000000000000:0000 0A
+        """.trimIndent()
+        assertTrue(AppSecurityVerifier.hasListeningPortInProcNet(procNetWithFridaV6Loopback))
+    }
+
+    @Test
+    fun testProcNetFridaPortDetection_ignoresNonListeningAndOtherPorts() {
+        val procNetNonListening = """
+              sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+               0: 0100007F:69A2 0100007F:9999 06 00000000:00000000 00:00000000 00000000  1000        0 12345
+               1: 0100007F:1F90 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 12346
+        """.trimIndent()
+        assertFalse(AppSecurityVerifier.hasListeningPortInProcNet(procNetNonListening))
+    }
+
+    @Test
+    fun testObfuscatedSecurityIndicatorsDecodeAccurately() {
+        val hooks = AppSecurityVerifier.resolvedHookingLibraries()
+        assertTrue("frida" in hooks)
+        assertTrue("libgadget.so" in hooks)
+        val suPaths = AppSecurityVerifier.resolvedKnownSuPaths()
+        assertTrue("/system/xbin/su" in suPaths)
+        assertEquals("TracerPid:", AppSecurityVerifier.resolvedTracerPidPrefix())
+    }
 }
