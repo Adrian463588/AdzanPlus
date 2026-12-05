@@ -61,9 +61,6 @@ internal object WidgetRenderer {
     fun Content(snapshot: PrayerWidgetSnapshot) {
         val size = LocalSize.current
         val context = LocalContext.current
-        val isNight = (context.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val surfaceColor = if (isNight) Color(0xFF161E26) else Color.White
         val description = if (snapshot.availability == PrayerWidgetAvailability.AVAILABLE) {
             context.getString(
                 R.string.widget_content_description,

@@ -35,7 +35,7 @@ internal enum class PrayerWidgetTimetableEntry(val prayer: Prayer?) {
     IMSAK(Prayer.IMSAK),
     FAJR(Prayer.FAJR),
     SUNRISE(Prayer.SUNRISE),
-    DHUHA(null),
+    DHUHA(Prayer.DHUHA),
     DHUHR(Prayer.DHUHR),
     ASR(Prayer.ASR),
     MAGHRIB(Prayer.MAGHRIB),

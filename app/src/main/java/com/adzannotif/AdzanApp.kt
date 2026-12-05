@@ -33,8 +33,10 @@ class AdzanApp : Application(), Configuration.Provider {
 
     override fun onCreate() {
         super.onCreate()
-        // Enforce runtime integrity and anti-tampering guards on release builds
-        securityVerifier.enforcePolicy(this, isReleaseMode = !BuildConfig.DEBUG)
+        // Enforce runtime integrity and anti-tampering guards off the UI thread on release builds
+        CoroutineScope(Dispatchers.Default).launch {
+            securityVerifier.enforcePolicy(this@AdzanApp, isReleaseMode = !BuildConfig.DEBUG)
+        }
 
         // Enqueue daily midnight reconciliation worker
         PrayerSyncWorker.enqueuePeriodicWork(this)

@@ -984,6 +984,7 @@ fun SettingsScreen(
                             VoiceItem(AdhanVoice.MADINAH, stringResource(R.string.settings_voice_madinah)),
                             VoiceItem(AdhanVoice.AL_AQSA, stringResource(R.string.settings_voice_al_aqsa)),
                             VoiceItem(AdhanVoice.EGYPT, stringResource(R.string.settings_voice_egypt)),
+                            VoiceItem(AdhanVoice.KUWAIT, stringResource(R.string.settings_voice_kuwait)),
                             VoiceItem(AdhanVoice.FAJR_SPECIAL, stringResource(R.string.settings_voice_fajr))
                         )
 

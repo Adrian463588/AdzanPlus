@@ -51,9 +51,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.adzannotif.domain.model.ThemeMode
 import com.adzannotif.platform.audio.AudioGateway
 import com.adzannotif.platform.audio.AdhanPlaybackService
+import com.adzannotif.platform.receiver.StopAdhanReceiver
 import com.adzannotif.presentation.theme.AdzanNotifTheme
 import com.adzannotif.presentation.common.rememberMotionAnimationsEnabled
 import com.adzannotif.R
@@ -85,19 +87,28 @@ class AlarmFullscreenActivity : ComponentActivity() {
     private val alarmDismissReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
-                com.adzannotif.platform.receiver.StopAdhanReceiver.ACTION_STOP_ADHAN -> {
+                StopAdhanReceiver.ACTION_ADHAN_DISMISSED -> {
                     finish()
                 }
                 Intent.ACTION_SCREEN_OFF, Intent.ACTION_SCREEN_ON -> {
                     val now = SystemClock.elapsedRealtime()
                     if (powerButtonDetector.registerScreenToggle(now)) {
-                        AdhanPlaybackService.stop(this@AlarmFullscreenActivity)
-                        audioGateway.stop()
-                        finish()
+                        dismissAlarmSession()
                     }
                 }
             }
         }
+    }
+
+    private fun dismissAlarmSession() {
+        AdhanPlaybackService.stop(this)
+        audioGateway.stop()
+        sendBroadcast(
+            Intent(this, StopAdhanReceiver::class.java).apply {
+                action = StopAdhanReceiver.ACTION_STOP_ADHAN
+            },
+        )
+        finish()
     }
 
     companion object {
@@ -112,11 +123,16 @@ class AlarmFullscreenActivity : ComponentActivity() {
 
         if (!isReceiverRegistered) {
             val filter = IntentFilter().apply {
-                addAction(com.adzannotif.platform.receiver.StopAdhanReceiver.ACTION_STOP_ADHAN)
+                addAction(StopAdhanReceiver.ACTION_ADHAN_DISMISSED)
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_SCREEN_ON)
             }
-            registerReceiver(alarmDismissReceiver, filter)
+            ContextCompat.registerReceiver(
+                this,
+                alarmDismissReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
             isReceiverRegistered = true
         }
 
@@ -134,11 +150,7 @@ class AlarmFullscreenActivity : ComponentActivity() {
                 AlarmFullscreenScreen(
                     prayerTitle = prayerTitle,
                     locationName = locationName,
-                    onDismiss = {
-                        AdhanPlaybackService.stop(this)
-                        audioGateway.stop()
-                        finish()
-                    },
+                    onDismiss = ::dismissAlarmSession,
                     onSnooze = {
                         AdhanPlaybackService.stop(this)
                         audioGateway.stop()
@@ -179,9 +191,7 @@ class AlarmFullscreenActivity : ComponentActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
-            AdhanPlaybackService.stop(this)
-            audioGateway.stop()
-            finish()
+            dismissAlarmSession()
             return true
         }
         return super.onKeyDown(keyCode, event)
@@ -253,7 +263,7 @@ fun AlarmFullscreenScreen(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "PANGGILAN ADZAN",
+                    text = stringResource(R.string.alarm_call_header),
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White.copy(alpha = 0.8f)
                 )
@@ -341,7 +351,7 @@ fun AlarmFullscreenScreen(
 
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Klik 2x tombol power untuk mematikan adzan",
+                    text = stringResource(R.string.alarm_power_double_press_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.6f),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,

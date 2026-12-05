@@ -15,6 +15,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.adzannotif.R
 import com.adzannotif.core.prayer.Prayer
 import com.adzannotif.domain.model.AdhanVoice
@@ -64,7 +65,12 @@ class AdhanPlaybackService : Service() {
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_SCREEN_ON)
             }
-            registerReceiver(screenToggleReceiver, filter)
+            ContextCompat.registerReceiver(
+                this,
+                screenToggleReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
             isReceiverRegistered = true
         }
     }
@@ -129,8 +135,8 @@ class AdhanPlaybackService : Service() {
             notificationManager.cancel(NotificationHelper.NOTIFICATION_ID_ADHAN + p.ordinal + 5000)
         }
 
-        // 4. Broadcast StopAdhanReceiver action to dismiss full-screen alarm activity
-        sendBroadcast(Intent(StopAdhanReceiver.ACTION_STOP_ADHAN).setPackage(packageName))
+        // 4. Broadcast dismissal event to close full-screen alarm activity
+        sendBroadcast(Intent(StopAdhanReceiver.ACTION_ADHAN_DISMISSED).setPackage(packageName))
 
         // 5. Stop foreground notification and service
         stopForeground(STOP_FOREGROUND_REMOVE)

@@ -84,4 +84,4 @@
 # ------------------------------------------------------------------------------
 # 9. App Domain & Security Verifier Rules
 # ------------------------------------------------------------------------------
--keep class com.adzannotif.core.security.** { *; }
+-keep class com.adzannotif.platform.security.** { *; }

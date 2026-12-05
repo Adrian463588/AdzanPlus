@@ -66,4 +66,11 @@ class PowerButtonDoublePressDetectorTest {
         val afterResetResult = detector.registerScreenToggle(1400L)
         assertFalse(afterResetResult, "First press after reset should not trigger dismissal")
     }
+
+    @Test
+    fun testStopAndDismissBroadcastActionsAreDistinct() {
+        val stopAction = com.adzannotif.platform.receiver.StopAdhanReceiver.ACTION_STOP_ADHAN
+        val dismissedAction = com.adzannotif.platform.receiver.StopAdhanReceiver.ACTION_ADHAN_DISMISSED
+        assertTrue(stopAction != dismissedAction)
+    }
 }

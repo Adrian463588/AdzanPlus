@@ -240,9 +240,13 @@ private fun CompactContent(
                     ),
                     maxLines = 1,
                 )
-                val lightText = goldenWindow?.let { "Golden: $it" }
-                    ?: blueWindow?.let { "Blue: $it" }
-                    ?: if (sunInfo.altitude > 0) "Siang" else "Malam"
+                val lightText = goldenWindow?.let {
+                    "${context.getString(R.string.astronomy_widget_golden_label)}: $it"
+                } ?: blueWindow?.let {
+                    "${context.getString(R.string.astronomy_widget_blue_label)}: $it"
+                } ?: context.getString(
+                    if (sunInfo.altitude > 0) R.string.solar_phase_day else R.string.solar_phase_night,
+                )
                 Text(
                     text = lightText,
                     style = TextStyle(
@@ -286,9 +290,11 @@ private fun CompactContent(
                     ),
                     maxLines = 1,
                 )
-                val moonEventText = moonInfo.riseMillis?.takeIf { it > now }?.let { "Terbit ${formatTime(it, timeZoneId)}" }
-                    ?: moonInfo.setMillis?.takeIf { it > now }?.let { "Terbenam ${formatTime(it, timeZoneId)}" }
-                    ?: "Bulan hari ini"
+                val moonEventText = moonInfo.riseMillis?.takeIf { it > now }?.let {
+                    "${context.getString(R.string.astronomy_widget_moonrise_label)} ${formatTime(it, timeZoneId)}"
+                } ?: moonInfo.setMillis?.takeIf { it > now }?.let {
+                    "${context.getString(R.string.astronomy_widget_moonset_label)} ${formatTime(it, timeZoneId)}"
+                } ?: context.getString(R.string.astro_moon_today)
                 Text(
                     text = moonEventText,
                     style = TextStyle(
@@ -428,7 +434,10 @@ private fun WideContent(
             }
             Spacer(modifier = GlanceModifier.height(3.dp))
             Text(
-                text = "Iluminasi: ${formatPercent(moonInfo.illuminationPercent)}",
+                text = context.getString(
+                    R.string.astronomy_widget_illumination,
+                    formatPercent(moonInfo.illuminationPercent),
+                ),
                 style = TextStyle(
                     color = AstronomyWidgetPalette.moonAccent,
                     fontSize = 10.sp,
@@ -436,9 +445,11 @@ private fun WideContent(
                 ),
                 maxLines = 1,
             )
-            val moonEventText = moonInfo.riseMillis?.let { "Terbit: ${formatTime(it, timeZoneId)}" }
-                ?: moonInfo.setMillis?.let { "Terbenam: ${formatTime(it, timeZoneId)}" }
-                ?: ""
+            val moonEventText = moonInfo.riseMillis?.let {
+                "${context.getString(R.string.astronomy_widget_moonrise_label)}: ${formatTime(it, timeZoneId)}"
+            } ?: moonInfo.setMillis?.let {
+                "${context.getString(R.string.astronomy_widget_moonset_label)}: ${formatTime(it, timeZoneId)}"
+            } ?: ""
             if (moonEventText.isNotEmpty()) {
                 Text(
                     text = moonEventText,
@@ -517,7 +528,12 @@ private fun ExpandedContent(
             }
             Spacer(modifier = GlanceModifier.height(2.dp))
             Text(
-                text = "Golden Hour: Pagi $morningGolden • Sore $eveningGolden",
+                text = context.getString(
+                    R.string.astronomy_widget_light_windows,
+                    context.getString(R.string.golden_hour_title),
+                    morningGolden,
+                    eveningGolden,
+                ),
                 style = TextStyle(
                     color = AstronomyWidgetPalette.goldenHourColor,
                     fontSize = 10.sp,
@@ -525,7 +541,12 @@ private fun ExpandedContent(
                 maxLines = 1,
             )
             Text(
-                text = "Blue Hour: Pagi $morningBlue • Sore $eveningBlue",
+                text = context.getString(
+                    R.string.astronomy_widget_light_windows,
+                    context.getString(R.string.blue_hour_title),
+                    morningBlue,
+                    eveningBlue,
+                ),
                 style = TextStyle(
                     color = AstronomyWidgetPalette.blueHourColor,
                     fontSize = 10.sp,
@@ -567,12 +588,17 @@ private fun ExpandedContent(
             val riseText = moonInfo.riseMillis?.let { formatTime(it, timeZoneId) } ?: "—"
             val setText = moonInfo.setMillis?.let { formatTime(it, timeZoneId) } ?: "—"
             val status = when {
-                moonInfo.isPerigee -> "Perigee"
-                moonInfo.isApogee -> "Apogee"
-                else -> "Orbit Rata-Rata"
+                moonInfo.isPerigee -> context.getString(R.string.astronomy_widget_perigee)
+                moonInfo.isApogee -> context.getString(R.string.astronomy_widget_apogee)
+                else -> context.getString(R.string.moon_average_orbit_status)
             }
             Text(
-                text = "Terbit: $riseText • Terbenam: $setText • $status",
+                text = context.getString(
+                    R.string.astronomy_widget_moon_schedule,
+                    riseText,
+                    setText,
+                    status,
+                ),
                 style = TextStyle(
                     color = AstronomyWidgetPalette.secondaryText,
                     fontSize = 10.sp,

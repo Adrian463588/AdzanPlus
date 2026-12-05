@@ -53,9 +53,14 @@ class AlarmReceiver : BroadcastReceiver() {
         val isPreReminder = intent.getBooleanExtra(EXTRA_IS_PRE_REMINDER, false)
 
         val prayer = runCatching { Prayer.valueOf(prayerName) }.getOrNull() ?: return
-        val prayerTitle = intent.getStringExtra(EXTRA_PRAYER_TITLE)
-            ?.takeIf(String::isNotBlank)
-            ?: prayerLabel(context, prayer)
+        val rawTitle = intent.getStringExtra(EXTRA_PRAYER_TITLE)
+        val localizedPrayer = prayerLabel(context, prayer)
+        val prayerTitle = when {
+            rawTitle.isNullOrBlank() -> localizedPrayer
+            rawTitle.startsWith("Snooze:") || rawTitle.startsWith("Tunda:") ->
+                context.getString(R.string.alarm_snooze_title, localizedPrayer)
+            else -> localizedPrayer
+        }
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {

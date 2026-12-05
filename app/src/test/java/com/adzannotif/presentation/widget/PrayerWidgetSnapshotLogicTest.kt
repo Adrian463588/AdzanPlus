@@ -85,6 +85,47 @@ class PrayerWidgetSnapshotLogicTest {
         assertEquals(PrayerWidgetTimetableEntry.MAGHRIB, snapshot.timetableItems[6].entry)
     }
 
+    @Test
+    fun dhuhaEntryHighlightsWhenDhuhaIsCurrentOrNext() {
+        val today = PrayerTimeRecord(
+            date = LocalDate(2026, 8, 17),
+            coordinates = Coordinates(location.latitude, location.longitude),
+            imsak = Instant.parse("2026-08-16T20:50:00Z"),
+            fajr = Instant.parse("2026-08-16T21:00:00Z"),
+            sunrise = Instant.parse("2026-08-16T22:20:00Z"),
+            dhuha = Instant.parse("2026-08-16T22:42:00Z"),
+            dhuhr = Instant.parse("2026-08-17T05:00:00Z"),
+            asr = Instant.parse("2026-08-17T08:20:00Z"),
+            maghrib = Instant.parse("2026-08-17T11:20:00Z"),
+            isha = Instant.parse("2026-08-17T12:45:00Z"),
+            midnight = Instant.parse("2026-08-17T16:00:00Z"),
+        )
+
+        val beforeDhuha = PrayerWidgetSnapshotLogic.create(
+            location = location,
+            todayRecord = today,
+            tomorrowRecord = null,
+            hijriDate = null,
+            dhuhaTimeEpochMillis = today.dhuha.toEpochMilliseconds(),
+            now = Instant.parse("2026-08-16T22:30:00Z"),
+        )
+        val dhuhaNextItem = beforeDhuha.timetableItems.single { it.entry == PrayerWidgetTimetableEntry.DHUHA }
+        assertEquals(true, dhuhaNextItem.isNext)
+        assertEquals(false, dhuhaNextItem.isCurrent)
+
+        val duringDhuha = PrayerWidgetSnapshotLogic.create(
+            location = location,
+            todayRecord = today,
+            tomorrowRecord = null,
+            hijriDate = null,
+            dhuhaTimeEpochMillis = today.dhuha.toEpochMilliseconds(),
+            now = Instant.parse("2026-08-16T23:00:00Z"),
+        )
+        val dhuhaCurrentItem = duringDhuha.timetableItems.single { it.entry == PrayerWidgetTimetableEntry.DHUHA }
+        assertEquals(true, dhuhaCurrentItem.isCurrent)
+        assertEquals(false, dhuhaCurrentItem.isNext)
+    }
+
     private fun record(
         date: LocalDate,
         fajr: String,
