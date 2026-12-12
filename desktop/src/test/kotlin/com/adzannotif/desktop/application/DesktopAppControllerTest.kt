@@ -1,0 +1,171 @@
+package com.adzannotif.desktop.application
+
+import com.adzannotif.core.prayer.CalculationMethod
+import com.adzannotif.core.prayer.Prayer
+import com.adzannotif.desktop.data.DesktopPreferencesStore
+import com.adzannotif.desktop.platform.DesktopAudioPlayer
+import com.adzannotif.desktop.platform.DesktopAutostart
+import com.adzannotif.desktop.platform.DesktopNotifier
+import com.adzannotif.desktop.platform.DesktopOs
+import com.adzannotif.desktop.platform.DesktopPlatformBundle
+import com.adzannotif.desktop.platform.DesktopSystemEventMonitor
+import com.adzannotif.desktop.platform.NotificationDispatchResult
+import com.adzannotif.shared.domain.AppLanguage
+import com.adzannotif.shared.domain.OfflineCityCatalog
+import com.adzannotif.shared.domain.SharedCelestialAlertType
+import com.adzannotif.shared.domain.SharedThemeMode
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class DesktopAppControllerTest {
+    @get:Rule
+    val tempFolder = TemporaryFolder()
+
+    private class FakeNotifier : DesktopNotifier {
+        val sent = mutableListOf<Triple<String, String, Boolean>>()
+        override fun ensureRegistered(): Result<Unit> = Result.success(Unit)
+        override fun sendNotification(id: String, title: String, body: String, isAlarm: Boolean): NotificationDispatchResult {
+            sent.add(Triple(title, body, isAlarm))
+            return NotificationDispatchResult.Delivered("FakeNotifier")
+        }
+        override fun backendName(): String = "FakeNotifier"
+    }
+
+    private class FakeAudioPlayer : DesktopAudioPlayer {
+        var active = false
+        var lastResource: String? = null
+        override fun playBundledResource(resourcePath: String, volumePercent: Int, onCompleted: () -> Unit): Result<Unit> {
+            active = true
+            lastResource = resourcePath
+            return Result.success(Unit)
+        }
+        override fun playCustomFile(filePath: String, volumePercent: Int, onCompleted: () -> Unit): Result<Unit> {
+            active = true
+            lastResource = filePath
+            return Result.success(Unit)
+        }
+        override fun playChime(volumePercent: Int): Result<Unit> = Result.success(Unit)
+        override fun stop() { active = false }
+        override fun isPlaying(): Boolean = active
+    }
+
+    private class FakeAutostart : DesktopAutostart {
+        var enabled = false
+        override fun isEnabled(): Boolean = enabled
+        override fun setEnabled(enabled: Boolean): Result<Unit> {
+            this.enabled = enabled
+            return Result.success(Unit)
+        }
+    }
+
+    private class FakeMonitor : DesktopSystemEventMonitor {
+        var callback: ((String) -> Unit)? = null
+        override fun start(onSystemEvent: (String) -> Unit) { callback = onSystemEvent }
+        override fun stop() { callback = null }
+    }
+
+    @Test
+    fun controllerComputesPrayersObservatoryStarMapAndPersistsSettingsOffline() {
+        val notifier = FakeNotifier()
+        val audio = FakeAudioPlayer()
+        val autostart = FakeAutostart()
+        val monitor = FakeMonitor()
+        val store = DesktopPreferencesStore(tempFolder.newFile("desktop-state.json").toPath())
+        val fixedClock = object : Clock {
+            override fun now(): Instant = Instant.parse("2026-12-12T10:30:00Z")
+        }
+
+        val controller = DesktopAppController(
+            store = store,
+            platform = DesktopPlatformBundle(
+                os = DesktopOs.WINDOWS,
+                notifier = notifier,
+                audioPlayer = audio,
+                autostart = autostart,
+                systemMonitor = monitor,
+            ),
+            clock = fixedClock,
+        )
+
+        controller.start()
+        val initial = controller.uiState.value
+        assertNotNull(initial.todaySchedule)
+        assertNotNull(initial.nextPrayer)
+        assertNotNull(initial.qibla)
+        assertNotNull(initial.sunInfo)
+        assertNotNull(initial.moonInfo)
+        assertTrue(initial.sunCurve.size >= 40)
+        assertEquals(30, initial.moonCycle.size)
+        assertNotNull(initial.starMapData)
+        assertTrue(initial.starMapData!!.visibleStars.size > 100)
+        assertEquals(40, initial.starMapData!!.constellations.size)
+
+        // Switching to MWL changes Fajr computation accurately
+        val kemenagFajr = initial.todaySchedule!!.fajr
+        controller.setCalculationMethod(CalculationMethod.MUSLIM_WORLD_LEAGUE)
+        assertNotEquals(kemenagFajr, controller.uiState.value.todaySchedule!!.fajr)
+
+        // Star map time offset updates star positions
+        val alt0 = controller.uiState.value.starMapData!!.visibleStars.first().altitude
+        controller.setStarMapOffsetHours(6f)
+        val alt6 = controller.uiState.value.starMapData!!.visibleStars.first().altitude
+        assertNotEquals(alt0, alt6)
+
+        // Widget toggles & launch-at-login & celestial alerts persist
+        controller.togglePrayerWidget(true)
+        controller.toggleMoonWidget(true)
+        controller.toggleSunWidget(true)
+        controller.setLaunchAtLogin(true)
+        controller.setCelestialAlert(SharedCelestialAlertType.GOLDEN_HOUR_START, true)
+        controller.setThemeMode(SharedThemeMode.DARK)
+        controller.setLanguage(AppLanguage.INDONESIAN)
+
+        val reloaded = store.load()
+        assertTrue(reloaded.prayerWidget.visible)
+        assertTrue(reloaded.moonWidget.visible)
+        assertTrue(reloaded.sunWidget.visible)
+        assertTrue(reloaded.launchAtLogin)
+        assertTrue(reloaded.alarmSettings.celestialAlerts.goldenHourStart)
+        assertEquals(SharedThemeMode.DARK, reloaded.userSettings.themeMode)
+        assertEquals(AppLanguage.INDONESIAN, reloaded.userSettings.language)
+
+        // Test notification fires synchronously through DesktopNotifier
+        controller.sendTestNotification()
+        assertEquals(1, notifier.sent.size)
+
+        // Clearing location triggers safe empty state
+        controller.clearLocation()
+        assertNull(controller.uiState.value.todaySchedule)
+        assertTrue(controller.uiState.value.sunCurve.isEmpty())
+
+        // Selecting another city restores full calculation
+        val london = OfflineCityCatalog.allCities.first { it.id == "intl_london" }
+        controller.selectLocation(london)
+        assertEquals("intl_london", controller.uiState.value.preferences.userSettings.selectedLocation?.id)
+        assertNotNull(controller.uiState.value.todaySchedule)
+
+        // Test preview start & stop
+        controller.previewAdhanVoice(com.adzannotif.shared.domain.SharedAdhanVoice.MAKKAH)
+        assertTrue(audio.isPlaying())
+        controller.stopActiveAdhan()
+        assertFalse(audio.isPlaying())
+
+        // Test custom coordinate validation
+        controller.saveCustomCoordinates("", 0.0, 0.0, 0.0, "UTC")
+        assertNotNull(controller.uiState.value.statusNotice)
+        controller.clearStatusNotice()
+        controller.saveCustomCoordinates("Bandung Observatory", -6.9175, 107.6191, 768.0, "Asia/Jakarta")
+        assertEquals("Bandung Observatory", controller.uiState.value.preferences.userSettings.selectedLocation?.name)
+
+        controller.shutdown()
+    }
+}

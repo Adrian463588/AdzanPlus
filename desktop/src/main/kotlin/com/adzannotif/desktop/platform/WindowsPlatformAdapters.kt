@@ -1,0 +1,385 @@
+package com.adzannotif.desktop.platform
+
+import com.adzannotif.desktop.data.DesktopPreferencesStore
+import com.sun.jna.Native
+import com.sun.jna.platform.win32.Advapi32Util
+import com.sun.jna.platform.win32.Kernel32
+import com.sun.jna.platform.win32.User32
+import com.sun.jna.platform.win32.WinDef.HWND
+import com.sun.jna.platform.win32.WinDef.LPARAM
+import com.sun.jna.platform.win32.WinDef.LRESULT
+import com.sun.jna.platform.win32.WinDef.WPARAM
+import com.sun.jna.platform.win32.WinReg
+import com.sun.jna.platform.win32.WinUser
+import com.sun.jna.platform.win32.WinUser.MSG
+import com.sun.jna.platform.win32.WinUser.WNDCLASSEX
+import com.sun.jna.platform.win32.WinUser.WindowProc
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.util.Base64
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
+
+object WindowsToastXml {
+    fun build(title: String, body: String, isAlarm: Boolean): String {
+        val scenario = if (isAlarm) "alarm" else "reminder"
+        val audioTag = if (isAlarm) "<audio silent=\"true\"/>" else ""
+        return """
+            <toast scenario="$scenario">
+              <visual>
+                <binding template="ToastGeneric">
+                  <text>${escapeXml(title)}</text>
+                  <text>${escapeXml(body)}</text>
+                </binding>
+              </visual>
+              $audioTag
+            </toast>
+        """.trimIndent()
+    }
+
+    private fun escapeXml(raw: String): String = raw
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&apos;")
+}
+
+class WindowsToastNotifier(
+    private val appId: String = APP_ID,
+    private val trayFallback: ((String, String) -> Boolean)? = null,
+) : DesktopNotifier {
+    @Volatile
+    private var registered = false
+
+    override fun ensureRegistered(): Result<Unit> {
+        if (registered) return Result.success(Unit)
+        return runCatching {
+            val iconPath = extractIconIfNeeded()
+            val exeTarget = resolveLaunchExecutable()
+
+            // Register HKCU AppUserModelId metadata so Windows displays AdzanNotif title & icon.
+            val regKey = "Software\\Classes\\AppUserModelId\\$appId"
+            Advapi32Util.registryCreateKey(WinReg.HKEY_CURRENT_USER, regKey)
+            Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, regKey, "DisplayName", "AdzanNotif Desktop")
+            if (iconPath != null) {
+                Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, regKey, "IconUri", iconPath.toAbsolutePath().toString())
+            }
+
+            // Create Start Menu shortcut with System.AppUserModel.ID for WinRT desktop toast delivery.
+            val startMenuDir = Paths.get(
+                System.getenv("APPDATA") ?: Paths.get(System.getProperty("user.home"), "AppData", "Roaming").toString(),
+                "Microsoft",
+                "Windows",
+                "Start Menu",
+                "Programs",
+            )
+            Files.createDirectories(startMenuDir)
+            val shortcutPath = startMenuDir.resolve("AdzanNotif Desktop.lnk")
+            createShortcutWithAumid(
+                shortcutPath = shortcutPath.toAbsolutePath().toString(),
+                targetPath = exeTarget,
+                appUserModelId = appId,
+                iconPath = iconPath?.toAbsolutePath()?.toString() ?: exeTarget,
+            )
+            registered = true
+        }
+    }
+
+    override fun sendNotification(
+        id: String,
+        title: String,
+        body: String,
+        isAlarm: Boolean,
+    ): NotificationDispatchResult {
+        ensureRegistered()
+        val xml = WindowsToastXml.build(title, body, isAlarm)
+        val xmlBase64 = Base64.getEncoder().encodeToString(xml.toByteArray(Charsets.UTF_8))
+        val script = """
+            ${'$'}ErrorActionPreference = 'Stop'
+            ${'$'}xmlStr = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('$xmlBase64'))
+            [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+            [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+            ${'$'}doc = New-Object Windows.Data.Xml.Dom.XmlDocument
+            ${'$'}doc.LoadXml(${'$'}xmlStr)
+            ${'$'}toast = [Windows.UI.Notifications.ToastNotification]::new(${'$'}doc)
+            [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('$appId').Show(${'$'}toast)
+            Write-Output 'WINRT_TOAST_SHOWN'
+        """.trimIndent()
+
+        val result = runPowerShellEncoded(script)
+        if (result.isSuccess) {
+            return NotificationDispatchResult.Delivered("Windows WinRT Toast ($appId)")
+        }
+
+        val errMsg = result.exceptionOrNull()?.message ?: "WinRT toast failed"
+        if (trayFallback != null && trayFallback.invoke(title, body)) {
+            return NotificationDispatchResult.Delivered("Windows Tray Balloon Fallback (WinRT failed: $errMsg)")
+        }
+        return NotificationDispatchResult.Failed(errMsg)
+    }
+
+    override fun backendName(): String = "Windows WinRT Toast ($appId)"
+
+    private fun extractIconIfNeeded(): Path? = runCatching {
+        val target = DesktopPreferencesStore.defaultDataDir().resolve("app_icon_32.png")
+        Files.createDirectories(target.parent)
+        val stream = Thread.currentThread().contextClassLoader.getResourceAsStream("icons/app_icon_32.png")
+            ?: return@runCatching null
+        stream.use { Files.copy(it, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
+        target
+    }.getOrNull()
+
+    private fun resolveLaunchExecutable(): String {
+        val currentCmd = ProcessHandle.current().info().command().orElse(null)
+        if (!currentCmd.isNullOrBlank() && Files.exists(Paths.get(currentCmd))) {
+            return currentCmd
+        }
+        return Paths.get(System.getProperty("java.home"), "bin", "javaw.exe").toString()
+    }
+
+    private fun createShortcutWithAumid(
+        shortcutPath: String,
+        targetPath: String,
+        appUserModelId: String,
+        iconPath: String,
+    ) {
+        val psShortcut = shortcutPath.replace("'", "''")
+        val psTarget = targetPath.replace("'", "''")
+        val psIcon = iconPath.replace("'", "''")
+        val psAumid = appUserModelId.replace("'", "''")
+        val script = """
+            ${'$'}ErrorActionPreference = 'Stop'
+            ${'$'}shell = New-Object -ComObject WScript.Shell
+            ${'$'}lnk = ${'$'}shell.CreateShortcut('$psShortcut')
+            ${'$'}lnk.TargetPath = '$psTarget'
+            ${'$'}lnk.Description = 'AdzanNotif Desktop'
+            if ('$psIcon'.EndsWith('.ico')) { ${'$'}lnk.IconLocation = '$psIcon' }
+            ${'$'}lnk.Save()
+            Add-Type -TypeDefinition @'
+            using System;
+            using System.Runtime.InteropServices;
+            using System.Runtime.InteropServices.ComTypes;
+            namespace AdzanNotifShortcut {
+                [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+                public class ShellLink {}
+                [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+                public interface IShellLinkW {
+                    void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder pszFile, int cchMaxPath, IntPtr pfd, uint fFlags);
+                    void GetIDList(out IntPtr ppidl);
+                    void SetIDList(IntPtr pidl);
+                    void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder pszName, int cchMaxName);
+                    void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+                    void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder pszDir, int cchMaxPath);
+                    void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
+                    void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder pszArgs, int cchMaxPath);
+                    void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
+                    void GetHotkey(out short pwHotkey);
+                    void SetHotkey(short wHotkey);
+                    void GetShowCmd(out int piShowCmd);
+                    void SetShowCmd(int iShowCmd);
+                    void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder pszIconPath, int cchIconPath, out int piIcon);
+                    void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
+                    void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, uint dwReserved);
+                    void Resolve(IntPtr hwnd, uint fFlags);
+                    void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
+                }
+                [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
+                public interface IPropertyStore {
+                    void GetCount(out uint cProps);
+                    void GetAt(uint iProp, out PROPERTYKEY pkey);
+                    void GetValue(ref PROPERTYKEY key, out PROPVARIANT pv);
+                    void SetValue(ref PROPERTYKEY key, ref PROPVARIANT pv);
+                    void Commit();
+                }
+                [StructLayout(LayoutKind.Sequential, Pack = 4)]
+                public struct PROPERTYKEY {
+                    public Guid fmtid;
+                    public uint pid;
+                }
+                [StructLayout(LayoutKind.Explicit)]
+                public struct PROPVARIANT {
+                    [FieldOffset(0)] public ushort vt;
+                    [FieldOffset(8)] public IntPtr pwszVal;
+                }
+                public static class Helper {
+                    [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT pvar);
+                    public static void SetAumid(string lnkPath, string aumid) {
+                        var link = (IShellLinkW)new ShellLink();
+                        ((IPersistFile)link).Load(lnkPath, 2);
+                        var store = (IPropertyStore)link;
+                        var key = new PROPERTYKEY { fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), pid = 5 };
+                        var pv = new PROPVARIANT { vt = 31, pwszVal = Marshal.StringToCoTaskMemUni(aumid) };
+                        store.SetValue(ref key, ref pv);
+                        store.Commit();
+                        PropVariantClear(ref pv);
+                        ((IPersistFile)link).Save(lnkPath, true);
+                    }
+                }
+            }
+'@
+            [AdzanNotifShortcut.Helper]::SetAumid('$psShortcut', '$psAumid')
+        """.trimIndent()
+        runPowerShellEncoded(script).getOrThrow()
+    }
+
+    private fun runPowerShellEncoded(script: String): Result<String> = runCatching {
+        val encoded = Base64.getEncoder().encodeToString(script.toByteArray(Charsets.UTF_16LE))
+        val process = ProcessBuilder(
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-EncodedCommand",
+            encoded,
+        ).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().readText().trim()
+        val exitCode = process.waitFor()
+        if (exitCode != 0) {
+            throw IllegalStateException("PowerShell exit=$exitCode: $output")
+        }
+        output
+    }
+
+    companion object {
+        const val APP_ID = "AdzanNotif.Desktop"
+    }
+}
+
+class WindowsAutostart : DesktopAutostart {
+    private val runKey = "Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+    private val valueName = "AdzanNotifDesktop"
+
+    override fun isEnabled(): Boolean = runCatching {
+        Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, runKey, valueName)
+    }.getOrDefault(false)
+
+    override fun setEnabled(enabled: Boolean): Result<Unit> = runCatching {
+        if (enabled) {
+            val exe = ProcessHandle.current().info().command().orElse(null)
+                ?: throw IllegalStateException("Unable to resolve executable path for startup registration")
+            Advapi32Util.registrySetStringValue(
+                WinReg.HKEY_CURRENT_USER,
+                runKey,
+                valueName,
+                "\"$exe\"",
+            )
+        } else if (Advapi32Util.registryValueExists(WinReg.HKEY_CURRENT_USER, runKey, valueName)) {
+            Advapi32Util.registryDeleteValue(WinReg.HKEY_CURRENT_USER, runKey, valueName)
+        }
+    }
+}
+
+/**
+ * Listens for Win32 WM_POWERBROADCAST (resume from sleep/hibernate) and WM_TIMECHANGE
+ * via a hidden message-only window, backed by a lightweight 60-second monotonic clock
+ * jump check so clock/timezone shifts always trigger schedule reconciliation.
+ */
+class WindowsSystemEventMonitor : DesktopSystemEventMonitor {
+    private val running = AtomicBoolean(false)
+    @Volatile
+    private var hwnd: HWND? = null
+    private var jumpChecker: ScheduledExecutorService? = null
+
+    override fun start(onSystemEvent: (String) -> Unit) {
+        if (!running.compareAndSet(false, true)) return
+
+        thread(isDaemon = true, name = "win32-power-time-monitor") {
+            runCatching {
+                val hInst = Kernel32.INSTANCE.GetModuleHandle(null)
+                val className = "AdzanNotifMessageWindowClass_${System.identityHashCode(this)}"
+                val proc = WindowProc { hWnd, uMsg, wParam, lParam ->
+                    when (uMsg) {
+                        WM_POWERBROADCAST -> {
+                            val eventCode = wParam.toInt()
+                            if (eventCode == PBT_APMRESUMEAUTOMATIC || eventCode == PBT_APMRESUMESUSPEND) {
+                                onSystemEvent("Windows power resume ($eventCode)")
+                            }
+                            LRESULT(1)
+                        }
+                        WM_TIMECHANGE -> {
+                            onSystemEvent("Windows time/timezone change")
+                            LRESULT(0)
+                        }
+                        WinUser.WM_DESTROY -> {
+                            User32.INSTANCE.PostQuitMessage(0)
+                            LRESULT(0)
+                        }
+                        else -> User32.INSTANCE.DefWindowProc(hWnd, uMsg, wParam, lParam)
+                    }
+                }
+                val wc = WNDCLASSEX().apply {
+                    cbSize = size()
+                    lpfnWndProc = proc
+                    hInstance = hInst
+                    lpszClassName = className
+                }
+                User32.INSTANCE.RegisterClassEx(wc)
+                val created = User32.INSTANCE.CreateWindowEx(
+                    0,
+                    className,
+                    "AdzanNotifMonitor",
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    HWND(com.sun.jna.Pointer.createConstant(-3L)), // HWND_MESSAGE
+                    null,
+                    hInst,
+                    null,
+                )
+                hwnd = created
+                val msg = MSG()
+                while (running.get() && User32.INSTANCE.GetMessage(msg, null, 0, 0) > 0) {
+                    User32.INSTANCE.TranslateMessage(msg)
+                    User32.INSTANCE.DispatchMessage(msg)
+                }
+                User32.INSTANCE.UnregisterClass(className, hInst)
+            }
+        }
+
+        val checker = Executors.newSingleThreadScheduledExecutor { r ->
+            Thread(r, "clock-jump-check").apply { isDaemon = true }
+        }
+        jumpChecker = checker
+        var lastWall = System.currentTimeMillis()
+        var lastMono = System.nanoTime()
+        checker.scheduleAtFixedRate({
+            if (!running.get()) return@scheduleAtFixedRate
+            val nowWall = System.currentTimeMillis()
+            val nowMono = System.nanoTime()
+            val wallDelta = nowWall - lastWall
+            val monoDelta = (nowMono - lastMono) / 1_000_000L
+            lastWall = nowWall
+            lastMono = nowMono
+            if (kotlin.math.abs(wallDelta - monoDelta) > 90_000L) {
+                onSystemEvent("System clock jump detected")
+            }
+        }, 60, 60, TimeUnit.SECONDS)
+    }
+
+    override fun stop() {
+        running.set(false)
+        jumpChecker?.shutdownNow()
+        jumpChecker = null
+        hwnd?.let { handle ->
+            runCatching {
+                User32.INSTANCE.PostMessage(handle, WinUser.WM_CLOSE, WPARAM(0), LPARAM(0))
+            }
+        }
+        hwnd = null
+    }
+
+    private companion object {
+        const val WM_TIMECHANGE = 0x001E
+        const val WM_POWERBROADCAST = 0x0218
+        const val PBT_APMRESUMESUSPEND = 0x0007
+        const val PBT_APMRESUMEAUTOMATIC = 0x0012
+    }
+}

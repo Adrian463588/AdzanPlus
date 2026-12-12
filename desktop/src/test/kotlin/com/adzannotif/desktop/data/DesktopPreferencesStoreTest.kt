@@ -1,0 +1,51 @@
+package com.adzannotif.desktop.data
+
+import com.adzannotif.shared.domain.AppLanguage
+import com.adzannotif.shared.domain.OfflineCityCatalog
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class DesktopPreferencesStoreTest {
+    @Test
+    fun savesAndReloadsPreferencesAtomically() {
+        val tempDir = Files.createTempDirectory("adzanotif-prefs-test")
+        val stateFile = tempDir.resolve("state.json")
+        val store = DesktopPreferencesStore(stateFile)
+
+        val initial = store.load()
+        assertEquals(AppLanguage.ENGLISH, initial.userSettings.language)
+
+        val updated = initial.copy(
+            userSettings = initial.userSettings.copy(
+                language = AppLanguage.INDONESIAN,
+                selectedLocation = OfflineCityCatalog.allCities.first { it.id == "id_jakarta" },
+            ),
+            audioVolumePercent = 75,
+            launchAtLogin = true,
+            deliveredKeys = setOf("2026-12-12_ADHAN_FAJR_r1"),
+        )
+        store.save(updated)
+
+        val reloaded = store.load()
+        assertEquals(AppLanguage.INDONESIAN, reloaded.userSettings.language)
+        assertEquals("id_jakarta", reloaded.userSettings.selectedLocation?.id)
+        assertEquals(75, reloaded.audioVolumePercent)
+        assertTrue(reloaded.launchAtLogin)
+        assertTrue("2026-12-12_ADHAN_FAJR_r1" in reloaded.deliveredKeys)
+    }
+
+    @Test
+    fun diagnosticLogRedactsCoordinatesAndAudioFilePaths() {
+        val tempDir = Files.createTempDirectory("adzanotif-diag-test")
+        val store = DesktopPreferencesStore(tempDir.resolve("state.json"))
+        val redacted = store.redactForDiagnostics(
+            "Location -7.7956, 110.3695 audio C:\\Users\\Example\\Music\\custom.mp3",
+        )
+        assertFalse(redacted.contains("-7.7956"))
+        assertFalse(redacted.contains("110.3695"))
+        assertFalse(redacted.contains("custom.mp3"))
+    }
+}

@@ -131,6 +131,7 @@ AdzanPlus separates pure astronomical calculations from Android platform service
 | `core-astronomy/` | Pure Kotlin Multiplatform celestial engine (`SunMath`, `MoonMath`, `StarMath`, `HijriCalendar`, `PhotoPhasePolicy`, bundled star & constellation JSON). |
 | `shared/` | Shared KMP state contracts and Compose Multiplatform shell (`PrayerUiSnapshot`, `CelestialUiSnapshot`, iOS platform bridge). |
 | `app/` | Android app (Jetpack Compose Material 3 screens, ViewModels, Room cache, DataStore preferences, Media3 audio, AlarmManager, Glance widgets, security guards). |
+| `desktop/` | Compose Multiplatform Desktop application for Windows, macOS, and Ubuntu Linux (native OS notifications, bundled Adhan MP3 playback, floating desktop widgets, System Tray, Observatory suite). |
 | `iosApp/` | SwiftUI host entry point, entitlements, and widget extension scaffolding consuming `AdzanNotifShared`. |
 
 ---
@@ -159,6 +160,18 @@ Open the folder in Android Studio and let Gradle sync, or use the command line b
 
 # Run shared KMP contract tests
 ./gradlew :shared:jvmTest
+
+# Run desktop tests (Windows / macOS / Linux adapters & controllers)
+./gradlew :desktop:test
+
+# Launch desktop app or run Windows live notification & screenshot verification
+./gradlew :desktop:run
+./gradlew :desktop:run --args="--verify-live"
+
+# Build desktop distributions (run on target host OS)
+./gradlew :desktop:createDistributable :desktop:packageMsi   # Windows
+./gradlew :desktop:packageDmg                                # macOS
+./gradlew :desktop:packageDeb                                # Ubuntu / Debian Linux
 
 # Run Android app unit tests
 ./gradlew :app:testDebugUnitTest
