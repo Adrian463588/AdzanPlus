@@ -92,3 +92,49 @@ compose.desktop {
         }
     }
 }
+
+tasks.register("packageNsis") {
+    group = "compose desktop"
+    description = "Packages the Windows distributable image into a single NSIS setup .exe bundle."
+    dependsOn("createDistributable")
+
+    val nsisDir = layout.buildDirectory.dir("compose/binaries/main/nsis")
+    val appImageDir = layout.buildDirectory.dir("compose/binaries/main/app/AdzanNotif Desktop")
+    val nsiScript = layout.projectDirectory.file("packaging/windows/installer.nsi")
+    val iconFile = layout.projectDirectory.file("src/main/resources/icons/app_icon.ico")
+
+    inputs.dir(appImageDir)
+    inputs.file(nsiScript)
+    outputs.file(nsisDir.map { it.file("AdzanNotif Desktop-2.3.0-setup.exe") })
+
+    doLast {
+        val localAppData = System.getenv("LOCALAPPDATA")
+        val candidates = listOfNotNull(
+            System.getenv("MAKENSIS_PATH")?.takeIf { it.isNotBlank() },
+            localAppData?.let { "$it\\tauri\\NSIS\\makensis.exe" },
+            "C:\\Program Files (x86)\\NSIS\\makensis.exe",
+            "C:\\Program Files\\NSIS\\makensis.exe",
+            "makensis",
+        )
+        val makensis = candidates.firstOrNull { path ->
+            path == "makensis" || file(path).exists()
+        } ?: error("makensis.exe not found. Set MAKENSIS_PATH or install NSIS.")
+
+        val outFolder = nsisDir.get().asFile
+        outFolder.mkdirs()
+        val outFile = outFolder.resolve("AdzanNotif Desktop-2.3.0-setup.exe")
+
+        val proc = ProcessBuilder(
+            makensis,
+            "/V2",
+            "/DSOURCE_DIR=${appImageDir.get().asFile.absolutePath}",
+            "/DOUT_FILE=${outFile.absolutePath}",
+            "/DICON_FILE=${iconFile.asFile.absolutePath}",
+            nsiScript.asFile.absolutePath,
+        ).inheritIO().start()
+        val exitCode = proc.waitFor()
+        if (exitCode != 0) {
+            error("makensis failed with exit code $exitCode")
+        }
+    }
+}
