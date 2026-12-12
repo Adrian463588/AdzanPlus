@@ -49,6 +49,86 @@ object WindowsToastXml {
         .replace("'", "&apos;")
 }
 
+internal data class WindowsShortcutPlan(
+    val shortcutToUpdate: Path?,
+    val targetExecutable: Path?,
+    val iconPath: Path,
+    val legacyDuplicateToDelete: Path?,
+)
+
+internal object WindowsShortcutPolicy {
+    fun isGradleOrJavaLauncher(executable: Path): Boolean {
+        val fileName = executable.fileName?.toString()?.lowercase().orEmpty()
+        if (fileName == "java.exe" || fileName == "javaw.exe" || fileName == "java" || fileName == "javaw") {
+            return true
+        }
+        val normalized = executable.toAbsolutePath().normalize().toString().replace('\\', '/').lowercase()
+        return normalized.contains("/build/compose/binaries/") || normalized.contains("/build/libs/")
+    }
+
+    fun hasValidJpackageCfg(executable: Path, appName: String = "AdzanNotif Desktop"): Boolean {
+        val parent = executable.parent ?: return false
+        return Files.exists(parent.resolve("app").resolve("$appName.cfg"))
+    }
+
+    fun resolvePlan(
+        startMenuProgramsDir: Path,
+        launchExecutable: Path,
+        fallbackIconPath: Path,
+        appName: String = "AdzanNotif Desktop",
+    ): WindowsShortcutPlan {
+        val nsisShortcut = startMenuProgramsDir.resolve("AdzanNotif").resolve("$appName.lnk")
+        val legacyShortcut = startMenuProgramsDir.resolve("$appName.lnk")
+        val hasNsis = Files.exists(nsisShortcut)
+        val isBuildOrJava = isGradleOrJavaLauncher(launchExecutable)
+        val hasCfg = hasValidJpackageCfg(launchExecutable, appName)
+        val bundledIco = launchExecutable.parent?.resolve("$appName.ico")
+        val hasBundledIco = bundledIco != null && Files.exists(bundledIco)
+        val isInstalledCopy = hasBundledIco ||
+            (launchExecutable.parent?.resolve("Uninstall.exe")?.let { Files.exists(it) } == true)
+        val preferredIcon = if (!isBuildOrJava && hasBundledIco) bundledIco!! else fallbackIconPath
+        val legacyToDelete = if ((hasNsis || isBuildOrJava || !hasCfg) && Files.exists(legacyShortcut)) {
+            legacyShortcut
+        } else {
+            null
+        }
+
+        if (isBuildOrJava) {
+            return WindowsShortcutPlan(
+                shortcutToUpdate = if (hasNsis) nsisShortcut else null,
+                targetExecutable = null,
+                iconPath = fallbackIconPath,
+                legacyDuplicateToDelete = legacyToDelete,
+            )
+        }
+
+        if (hasNsis) {
+            return WindowsShortcutPlan(
+                shortcutToUpdate = nsisShortcut,
+                targetExecutable = if (hasCfg && isInstalledCopy) launchExecutable else null,
+                iconPath = if (isInstalledCopy) preferredIcon else fallbackIconPath,
+                legacyDuplicateToDelete = legacyToDelete,
+            )
+        }
+
+        if (hasCfg) {
+            return WindowsShortcutPlan(
+                shortcutToUpdate = legacyShortcut,
+                targetExecutable = launchExecutable,
+                iconPath = preferredIcon,
+                legacyDuplicateToDelete = null,
+            )
+        }
+
+        return WindowsShortcutPlan(
+            shortcutToUpdate = null,
+            targetExecutable = null,
+            iconPath = fallbackIconPath,
+            legacyDuplicateToDelete = legacyToDelete,
+        )
+    }
+}
+
 class WindowsToastNotifier(
     private val appId: String = APP_ID,
     private val trayFallback: ((String, String) -> Boolean)? = null,
@@ -60,18 +140,24 @@ class WindowsToastNotifier(
     override fun ensureRegistered(): Result<Unit> {
         if (registered) return Result.success(Unit)
         return runCatching {
-            val iconPath = extractIconIfNeeded()
-            val exeTarget = resolveLaunchExecutable()
+            val toastPngIcon = extractResourceIconIfNeeded("icons/app_icon_32.png", "app_icon_32.png")
+            val shortcutIco = extractResourceIconIfNeeded("icons/app_icon.ico", "app_icon.ico")
+            val exeTarget = Paths.get(resolveLaunchExecutable())
 
             // Register HKCU AppUserModelId metadata so Windows displays AdzanNotif title & icon.
             val regKey = "Software\\Classes\\AppUserModelId\\$appId"
             Advapi32Util.registryCreateKey(WinReg.HKEY_CURRENT_USER, regKey)
             Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, regKey, "DisplayName", "AdzanNotif Desktop")
-            if (iconPath != null) {
-                Advapi32Util.registrySetStringValue(WinReg.HKEY_CURRENT_USER, regKey, "IconUri", iconPath.toAbsolutePath().toString())
+            if (toastPngIcon != null) {
+                Advapi32Util.registrySetStringValue(
+                    WinReg.HKEY_CURRENT_USER,
+                    regKey,
+                    "IconUri",
+                    toastPngIcon.toAbsolutePath().toString(),
+                )
             }
 
-            // Create Start Menu shortcut with System.AppUserModel.ID for WinRT desktop toast delivery.
+            // Reconcile Start Menu shortcut icon & AUMID without clobbering installed shortcuts during dev/build runs.
             val startMenuDir = Paths.get(
                 System.getenv("APPDATA") ?: Paths.get(System.getProperty("user.home"), "AppData", "Roaming").toString(),
                 "Microsoft",
@@ -79,14 +165,23 @@ class WindowsToastNotifier(
                 "Start Menu",
                 "Programs",
             )
-            Files.createDirectories(startMenuDir)
-            val shortcutPath = startMenuDir.resolve("AdzanNotif Desktop.lnk")
-            createShortcutWithAumid(
-                shortcutPath = shortcutPath.toAbsolutePath().toString(),
-                targetPath = exeTarget,
-                appUserModelId = appId,
-                iconPath = iconPath?.toAbsolutePath()?.toString() ?: exeTarget,
+            val fallbackIcon = shortcutIco ?: toastPngIcon ?: exeTarget
+            val plan = WindowsShortcutPolicy.resolvePlan(
+                startMenuProgramsDir = startMenuDir,
+                launchExecutable = exeTarget,
+                fallbackIconPath = fallbackIcon,
             )
+            plan.legacyDuplicateToDelete?.let { runCatching { Files.deleteIfExists(it) } }
+            val shortcutToUpdate = plan.shortcutToUpdate
+            if (shortcutToUpdate != null) {
+                Files.createDirectories(shortcutToUpdate.parent)
+                configureShortcutWithAumid(
+                    shortcutPath = shortcutToUpdate.toAbsolutePath().toString(),
+                    targetPath = plan.targetExecutable?.toAbsolutePath()?.toString(),
+                    appUserModelId = appId,
+                    iconPath = plan.iconPath.toAbsolutePath().toString(),
+                )
+            }
             registered = true
         }
     }
@@ -126,10 +221,10 @@ class WindowsToastNotifier(
 
     override fun backendName(): String = "Windows WinRT Toast ($appId)"
 
-    private fun extractIconIfNeeded(): Path? = runCatching {
-        val target = DesktopPreferencesStore.defaultDataDir().resolve("app_icon_32.png")
+    private fun extractResourceIconIfNeeded(resourcePath: String, fileName: String): Path? = runCatching {
+        val target = DesktopPreferencesStore.defaultDataDir().resolve(fileName)
         Files.createDirectories(target.parent)
-        val stream = Thread.currentThread().contextClassLoader.getResourceAsStream("icons/app_icon_32.png")
+        val stream = Thread.currentThread().contextClassLoader.getResourceAsStream(resourcePath)
             ?: return@runCatching null
         stream.use { Files.copy(it, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
         target
@@ -143,24 +238,45 @@ class WindowsToastNotifier(
         return Paths.get(System.getProperty("java.home"), "bin", "javaw.exe").toString()
     }
 
-    private fun createShortcutWithAumid(
+    private fun configureShortcutWithAumid(
         shortcutPath: String,
-        targetPath: String,
+        targetPath: String?,
         appUserModelId: String,
         iconPath: String,
     ) {
         val psShortcut = shortcutPath.replace("'", "''")
-        val psTarget = targetPath.replace("'", "''")
+        val psTarget = targetPath?.replace("'", "''").orEmpty()
+        val psWorkDir = targetPath?.let { Paths.get(it).parent?.toAbsolutePath()?.toString() }?.replace("'", "''").orEmpty()
         val psIcon = iconPath.replace("'", "''")
         val psAumid = appUserModelId.replace("'", "''")
         val script = """
             ${'$'}ErrorActionPreference = 'Stop'
             ${'$'}shell = New-Object -ComObject WScript.Shell
             ${'$'}lnk = ${'$'}shell.CreateShortcut('$psShortcut')
-            ${'$'}lnk.TargetPath = '$psTarget'
-            ${'$'}lnk.Description = 'AdzanNotif Desktop'
-            if ('$psIcon'.EndsWith('.ico')) { ${'$'}lnk.IconLocation = '$psIcon' }
-            ${'$'}lnk.Save()
+            ${'$'}modified = ${'$'}false
+            if (-not [string]::IsNullOrWhiteSpace('$psTarget')) {
+                if (${'$'}lnk.TargetPath -ne '$psTarget') { ${'$'}lnk.TargetPath = '$psTarget'; ${'$'}modified = ${'$'}true }
+                if (-not [string]::IsNullOrWhiteSpace('$psWorkDir') -and ${'$'}lnk.WorkingDirectory -ne '$psWorkDir') {
+                    ${'$'}lnk.WorkingDirectory = '$psWorkDir'
+                    ${'$'}modified = ${'$'}true
+                }
+            } elseif ([string]::IsNullOrWhiteSpace(${'$'}lnk.WorkingDirectory) -and -not [string]::IsNullOrWhiteSpace(${'$'}lnk.TargetPath)) {
+                ${'$'}lnk.WorkingDirectory = Split-Path -Parent ${'$'}lnk.TargetPath
+                ${'$'}modified = ${'$'}true
+            }
+            if ([string]::IsNullOrWhiteSpace(${'$'}lnk.Description)) {
+                ${'$'}lnk.Description = 'AdzanNotif Desktop'
+                ${'$'}modified = ${'$'}true
+            }
+            if ('$psIcon'.EndsWith('.ico') -or '$psIcon'.EndsWith('.exe')) {
+                ${'$'}desiredIcon = '$psIcon,0'
+                ${'$'}currentIconFile = (${'$'}lnk.IconLocation -split ',')[0]
+                if ([string]::IsNullOrWhiteSpace(${'$'}currentIconFile) -or -not (Test-Path -LiteralPath ${'$'}currentIconFile) -or (-not [string]::IsNullOrWhiteSpace('$psTarget') -and ${'$'}lnk.IconLocation -ne ${'$'}desiredIcon)) {
+                    ${'$'}lnk.IconLocation = ${'$'}desiredIcon
+                    ${'$'}modified = ${'$'}true
+                }
+            }
+            if (${'$'}modified -or -not (Test-Path -LiteralPath '$psShortcut')) { ${'$'}lnk.Save() }
             Add-Type -TypeDefinition @'
             using System;
             using System.Runtime.InteropServices;
@@ -209,6 +325,7 @@ class WindowsToastNotifier(
                 }
                 public static class Helper {
                     [DllImport("ole32.dll")] static extern int PropVariantClear(ref PROPVARIANT pvar);
+                    [DllImport("shell32.dll")] static extern void SHChangeNotify(uint wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
                     public static void SetAumid(string lnkPath, string aumid) {
                         var link = (IShellLinkW)new ShellLink();
                         ((IPersistFile)link).Load(lnkPath, 2);
@@ -219,6 +336,7 @@ class WindowsToastNotifier(
                         store.Commit();
                         PropVariantClear(ref pv);
                         ((IPersistFile)link).Save(lnkPath, true);
+                        SHChangeNotify(0x08000000, 0x0000, IntPtr.Zero, IntPtr.Zero);
                     }
                 }
             }
