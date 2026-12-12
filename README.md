@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.3.1"><img src="https://img.shields.io/badge/Release-v2.3.1-006C4C?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v2.3.1" /></a>
+  <a href="https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.3.2"><img src="https://img.shields.io/badge/Release-v2.3.2-006C4C?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v2.3.2" /></a>
   <a href="https://github.com/Adrian463588/AdzanPlus/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Supported Platform: Windows 10/11 64-bit" /></a>
   <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-API%2024%E2%80%9335-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android API 24-35" /></a>
   <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.1%2B%20KMP-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1+ Multiplatform" /></a>
@@ -42,31 +42,31 @@ Its astronomical math lives in pure Kotlin Multiplatform modules (`:core-prayer`
 
 ## Download for Windows
 
-Grab the latest verified Windows Desktop build from **[GitHub Releases (`v2.3.1`)](https://github.com/Adrian463588/AdzanPlus/releases/latest)** or view detailed release notes in **[CHANGELOG.md](CHANGELOG.md)**.
+Grab the latest verified Windows Desktop build from **[GitHub Releases (`v2.3.2`)](https://github.com/Adrian463588/AdzanPlus/releases/latest)** or view detailed release notes in **[CHANGELOG.md](CHANGELOG.md)**.
 
-| Distribution | Package File | Best For | Direct Download (`v2.3.1`) |
+| Distribution | Package File | Best For | Direct Download (`v2.3.2`) |
 |---|---|---|---|
-| **Recommended — Windows Installer (NSIS)** | `AdzanNotif-Desktop-2.3.1-setup.exe` | Standard one-click setup with Start Menu & Desktop shortcuts, app icon, and Windows Apps uninstaller | [Download Installer](https://github.com/Adrian463588/AdzanPlus/releases/latest/download/AdzanNotif-Desktop-2.3.1-setup.exe) |
-| **Portable — Standalone Bundle (ZIP)** | `AdzanNotif-Desktop-2.3.1-win64-portable.zip` | Zero-install testing or portable USB/folder use; extract and run `AdzanNotif Desktop.exe` directly | [Download Portable ZIP](https://github.com/Adrian463588/AdzanPlus/releases/latest/download/AdzanNotif-Desktop-2.3.1-win64-portable.zip) |
-| **All Release Artifacts** | `.exe`, `.msi`, portable `.zip`, SHA-256 checksums | Inspecting verification hashes or choosing an alternative format | [View `v2.3.1` Release](https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.3.1) |
+| **Recommended — Windows Installer (NSIS)** | `AdzanNotif-Desktop-2.3.2-setup.exe` | Standard one-click setup with Start Menu & Desktop shortcuts, app icon, and Windows Apps uninstaller | [Download Installer](https://github.com/Adrian463588/AdzanPlus/releases/latest/download/AdzanNotif-Desktop-2.3.2-setup.exe) |
+| **Portable — Standalone Bundle (ZIP)** | `AdzanNotif-Desktop-2.3.2-win64-portable.zip` | Zero-install testing or portable USB/folder use; extract and run `AdzanNotif Desktop.exe` directly | [Download Portable ZIP](https://github.com/Adrian463588/AdzanPlus/releases/latest/download/AdzanNotif-Desktop-2.3.2-win64-portable.zip) |
+| **All Release Artifacts** | `.exe`, `.msi`, portable `.zip`, SHA-256 checksums | Inspecting verification hashes or choosing an alternative format | [View `v2.3.2` Release](https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.3.2) |
 
 > **System Requirements & Runtime Notes**
 > - **OS**: Windows 10 or Windows 11 (64-bit / `x64`).
 > - **Zero Extra Runtimes**: Self-contained Java 21 runtime and Skiko renderer are bundled inside the package — no separate Java or WebView2 installation is needed.
 > - **SmartScreen Notice**: Open-source release builds are currently unsigned. If Windows Defender SmartScreen shows *"Windows protected your PC"*, click **More info** → **Run anyway**.
-> - **Checksum Verification**: Verify downloads against the SHA-256 hashes published in the [GitHub Release notes](https://github.com/Adrian463588/AdzanPlus/releases/latest) via PowerShell: `Get-FileHash .\AdzanNotif-Desktop-2.3.1-setup.exe -Algorithm SHA256`.
+> - **Checksum Verification**: Verify downloads against the SHA-256 hashes published in the [GitHub Release notes](https://github.com/Adrian463588/AdzanPlus/releases/latest) via PowerShell: `Get-FileHash .\AdzanNotif-Desktop-2.3.2-setup.exe -Algorithm SHA256`.
 
 ### Quick Install Steps
 
-1. **Installer (Recommended)**: Download `AdzanNotif-Desktop-2.3.1-setup.exe`, run the setup wizard, and launch **AdzanNotif Desktop** from the Start Menu or Desktop shortcut.
-2. **Portable Bundle**: Download and extract `AdzanNotif-Desktop-2.3.1-win64-portable.zip`, keep `AdzanNotif Desktop.exe` together with its sibling `app/` and `runtime/` folders, and double-click `AdzanNotif Desktop.exe`.
+1. **Installer (Recommended)**: Download `AdzanNotif-Desktop-2.3.2-setup.exe`, run the setup wizard, and launch **AdzanNotif Desktop** from the Start Menu or Desktop shortcut.
+2. **Portable Bundle**: Download and extract `AdzanNotif-Desktop-2.3.2-win64-portable.zip`, keep `AdzanNotif Desktop.exe` together with its sibling `app/` and `runtime/` folders, and double-click `AdzanNotif Desktop.exe`.
 3. **Optional Location Setup**: Click the location pill in the top header to search neighborhoods (e.g. `Terban, Yogyakarta`), drag the map pin, or click **Use My Location** (enable *Windows Settings → Privacy & security → Location* if prompted).
 
 ---
 
 ## Windows Desktop Screenshots
 
-*Verified captures of AdzanNotif Desktop (`v2.3.1`) highlighting the top menu bar, keyboard-navigable left rail, prayer dashboard, interactive OpenStreetMap & Windows GPS picker, observatory, and floating desktop widget.*
+*Verified captures of AdzanNotif Desktop (`v2.3.2`) highlighting the top menu bar, keyboard-navigable left rail, prayer dashboard, interactive OpenStreetMap & Windows GPS picker, observatory, and floating desktop widget.*
 
 | Today Dashboard & Navigation Menu (Light) | Today Dashboard & Navigation Menu (Dark) |
 |:---:|:---:|
@@ -152,7 +152,7 @@ AdzanPlus follows **Clean Architecture** and **Kotlin Multiplatform** so pure do
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Layer boundaries, dependency flow, and background scheduling guarantees. |
 | [`DESIGN.md`](DESIGN.md) | Material 3 palette tokens (`#006C4C` Light / `#88D6B7` Dark / Night Sky Observatory) and adaptive layout rules. |
 | [`ROADMAP.md`](ROADMAP.md) | Sprint history and multi-platform desktop milestone tracking. |
-| [`CHANGELOG.md`](CHANGELOG.md) | Versioned release history (`v2.3.1`, `v2.3.0`, `v2.2.1`). |
+| [`CHANGELOG.md`](CHANGELOG.md) | Versioned release history (`v2.3.2`, `v2.3.1`, `v2.3.0`, `v2.2.1`). |
 
 ---
 
@@ -161,6 +161,7 @@ AdzanPlus follows **Clean Architecture** and **Kotlin Multiplatform** so pure do
 ### Prerequisites
 - **JDK**: JDK 21 (required for Compose Multiplatform `jpackage` desktop bundles)
 - **NSIS (`makensis.exe`)**: Optional on Windows for building the setup installer (`packageNsis` auto-detects `makensis.exe` or `MAKENSIS_PATH`)
+- **Ubuntu Linux Dependencies (22.04 LTS / 24.04 LTS+)**: `openjdk-21-jdk`, `libayatana-appindicator3-1`, `libgtk-3-0`, `libnotify-bin`, `pulseaudio-utils` (or `pipewire-bin` / `alsa-utils`), `python3-gi`, `desktop-file-utils`, `dpkg-deb`, `fakeroot`, `binutils`, plus `xvfb`, `dbus-x11`, and `appimagetool` (with `libfuse2` / `libfuse2t64`) for headless CI and AppImage bundles
 - **Android Studio / SDK**: Ladybug (`2024.2.1`)+ with Android SDK API `24–35` for `:app`
 
 ### Clone
@@ -188,9 +189,17 @@ cd AdzanPlus
 ```
 
 ```bash
+# Ubuntu end-to-end verification, Xvfb screenshot render, live D-Bus/audio/map check, .deb & .AppImage build
+./scripts/verify.sh
+
+# Individual Linux packaging tasks
+./gradlew :desktop:packageDeb   # Outputs desktop/build/compose/linux-binaries/main/deb/adzanotif-desktop_2.3.2_amd64.deb
+
+# Run generated AppImage (or add --appimage-extract-and-run if FUSE is unavailable)
+./desktop/build/compose/linux-binaries/main/appimage/adzanotif-desktop-2.3.2-x86_64.AppImage
+
 # Other desktop OS builds (run on respective host OS)
 ./gradlew :desktop:packageDmg   # macOS
-./gradlew :desktop:packageDeb   # Ubuntu / Debian Linux
 
 # Android debug APK & lint
 ./gradlew :app:lintDebug :app:assembleDebug
@@ -201,7 +210,8 @@ cd AdzanPlus
 ## Privacy & Security
 
 - **On-Device Prayer & Sky Calculations**: Prayer schedules, Qibla bearings, star positions, and Hijri dates are computed locally with zero calls to third-party prayer APIs.
-- **Minimal Network Scope (Desktop Map Only)**: On Android, `AndroidManifest.xml` declares no `INTERNET` permission. On Desktop (`:desktop`), outbound HTTPS requests occur only to `tile.openstreetmap.org` and `nominatim.openstreetmap.org` when using the interactive map or address search. Windows GPS coordinates from `Windows.Devices.Geolocation.Geolocator` are queried only on explicit **Use My Location** clicks and saved locally in `%APPDATA%\AdzanNotif\state.json`.
+- **Minimal Network Scope (Desktop Map Only)**: On Android, `AndroidManifest.xml` declares no `INTERNET` permission. On Desktop (`:desktop`), outbound HTTPS requests occur only to `tile.openstreetmap.org` and `nominatim.openstreetmap.org` when using the interactive map or searching neighborhoods (for example, `Terban, Yogyakarta`). No external prayer API or telemetry is contacted.
+- **OS Location Permissions & Local Storage**: Windows (`Windows.Devices.Geolocation.Geolocator`) and Ubuntu (`org.freedesktop.GeoClue2` with XDG Desktop Portal `org.freedesktop.portal.Location` fallback via `python3-gi`) are queried only when clicking **Use My Location**. On Ubuntu, enable **Settings -> Privacy -> Location Services** if access is denied. Confirmed coordinates, settings, and cached map tiles stay locally under `$XDG_CONFIG_HOME/adzannotif/config.json` (`~/.config/adzannotif/`) and `$XDG_DATA_HOME/adzannotif/` (`~/.local/share/adzannotif/`) on Linux, or `%APPDATA%\AdzanNotif\state.json` on Windows.
 - **Android Local Hardening**: Hardware-backed Keystore AES-256-GCM encryption, signature pinning / integrity verification (`AppSecurityVerifier`), R8 minification, and cleartext traffic disabled (`android:usesCleartextTraffic="false"`).
 
 ---

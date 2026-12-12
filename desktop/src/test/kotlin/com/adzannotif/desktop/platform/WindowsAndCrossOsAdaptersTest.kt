@@ -224,4 +224,76 @@ class WindowsAndCrossOsAdaptersTest {
         assertTrue(unavailable is DesktopGeolocationResult.Unavailable)
         assertTrue(unavailable.reason.contains("Disabled"))
     }
+
+    @Test
+    fun windowsShortcutPolicyProtectsInstalledShortcutAndRejectsBuildTreeShortcuts() {
+        val tempRoot = Files.createTempDirectory("adzanotif-shortcut-policy")
+        val smPrograms = tempRoot.resolve("Programs")
+        val installedDir = tempRoot.resolve("LocalPrograms").resolve("AdzanNotif Desktop")
+        Files.createDirectories(installedDir.resolve("app"))
+        val installedExe = installedDir.resolve("AdzanNotif Desktop.exe").also { Files.writeString(it, "exe") }
+        Files.writeString(installedDir.resolve("app").resolve("AdzanNotif Desktop.cfg"), "cfg")
+        val installedIco = installedDir.resolve("AdzanNotif Desktop.ico").also { Files.writeString(it, "ico") }
+        val fallbackIco = tempRoot.resolve("app_icon.ico").also { Files.writeString(it, "ico") }
+
+        val nsisLnk = smPrograms.resolve("AdzanNotif").resolve("AdzanNotif Desktop.lnk")
+        val legacyLnk = smPrograms.resolve("AdzanNotif Desktop.lnk")
+        Files.createDirectories(nsisLnk.parent)
+        Files.writeString(nsisLnk, "lnk")
+        Files.writeString(legacyLnk, "dup")
+
+        val buildExe = tempRoot.resolve("repo").resolve("desktop").resolve("build")
+            .resolve("compose").resolve("binaries").resolve("main").resolve("app")
+            .resolve("AdzanNotif Desktop").resolve("AdzanNotif Desktop.exe")
+        Files.createDirectories(buildExe.parent.resolve("app"))
+        Files.writeString(buildExe, "exe")
+        Files.writeString(buildExe.parent.resolve("app").resolve("AdzanNotif Desktop.cfg"), "cfg")
+
+        // 1. Running from build tree while NSIS shortcut exists preserves NSIS TargetPath and removes legacy duplicate
+        val planBuildWithInstall = WindowsShortcutPolicy.resolvePlan(
+            startMenuProgramsDir = smPrograms,
+            launchExecutable = buildExe,
+            fallbackIconPath = fallbackIco,
+        )
+        assertEquals(nsisLnk, planBuildWithInstall.shortcutToUpdate)
+        assertEquals(null, planBuildWithInstall.targetExecutable)
+        assertEquals(legacyLnk, planBuildWithInstall.legacyDuplicateToDelete)
+        assertEquals(fallbackIco, planBuildWithInstall.iconPath)
+
+        // 2. Running installed EXE preserves/updates NSIS shortcut with bundled .ico and removes duplicate
+        val planInstalled = WindowsShortcutPolicy.resolvePlan(
+            startMenuProgramsDir = smPrograms,
+            launchExecutable = installedExe,
+            fallbackIconPath = fallbackIco,
+        )
+        assertEquals(nsisLnk, planInstalled.shortcutToUpdate)
+        assertEquals(installedExe, planInstalled.targetExecutable)
+        assertEquals(installedIco, planInstalled.iconPath)
+        assertEquals(legacyLnk, planInstalled.legacyDuplicateToDelete)
+
+        // 3. Running from build tree WITHOUT NSIS install never registers a permanent build-tree shortcut
+        Files.deleteIfExists(nsisLnk)
+        val planBuildNoInstall = WindowsShortcutPolicy.resolvePlan(
+            startMenuProgramsDir = smPrograms,
+            launchExecutable = buildExe,
+            fallbackIconPath = fallbackIco,
+        )
+        assertEquals(null, planBuildNoInstall.shortcutToUpdate)
+        assertEquals(legacyLnk, planBuildNoInstall.legacyDuplicateToDelete)
+
+        // 4. Running standalone portable EXE with valid .cfg (outside build/) registers Start Menu shortcut with .ico
+        val portableDir = tempRoot.resolve("Portable").resolve("AdzanNotif Desktop")
+        Files.createDirectories(portableDir.resolve("app"))
+        val portableExe = portableDir.resolve("AdzanNotif Desktop.exe").also { Files.writeString(it, "exe") }
+        Files.writeString(portableDir.resolve("app").resolve("AdzanNotif Desktop.cfg"), "cfg")
+        val planPortable = WindowsShortcutPolicy.resolvePlan(
+            startMenuProgramsDir = smPrograms,
+            launchExecutable = portableExe,
+            fallbackIconPath = fallbackIco,
+        )
+        assertEquals(legacyLnk, planPortable.shortcutToUpdate)
+        assertEquals(portableExe, planPortable.targetExecutable)
+        assertEquals(fallbackIco, planPortable.iconPath)
+        assertEquals(null, planPortable.legacyDuplicateToDelete)
+    }
 }
