@@ -44,10 +44,42 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 }
 
+val compileMacOsHelper by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Compiles native Swift helper (UNUserNotificationCenter, NSStatusItem, CoreLocation, NSWorkspace observers) on macOS hosts."
+    val swiftFile = file("src/main/macos/AdzanMacHelper.swift")
+    val outBin = layout.buildDirectory.file("generated-macos-res/macos/AdzanMacHelper")
+    onlyIf { System.getProperty("os.name").lowercase().contains("mac") && swiftFile.exists() }
+    inputs.file(swiftFile)
+    outputs.file(outBin)
+    doFirst {
+        outBin.get().asFile.parentFile.mkdirs()
+    }
+    commandLine(
+        "swiftc",
+        "-O",
+        "-framework", "AppKit",
+        "-framework", "UserNotifications",
+        "-framework", "CoreLocation",
+        "-framework", "ServiceManagement",
+        swiftFile.absolutePath,
+        "-o", outBin.get().asFile.absolutePath,
+    )
+}
+
+sourceSets.named("main") {
+    resources.srcDir(layout.buildDirectory.dir("generated-macos-res"))
+}
+
 tasks.processResources {
+    dependsOn(compileMacOsHelper)
     from(rootProject.file("app/src/main/res/raw")) {
         into("audio")
         include("*.mp3")
+    }
+    from("src/main/macos") {
+        into("macos")
+        include("AdzanMacHelper.swift")
     }
 }
 
@@ -58,7 +90,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = "AdzanNotif Desktop"
-            packageVersion = "2.3.2"
+            packageVersion = "2.4.0"
             description = "Offline-first Islamic prayer times, Adhan alerts, desktop widgets, and astronomical observatory"
             vendor = "AdzanNotif"
             if (System.getProperty("os.name").lowercase().contains("linux")) {
@@ -85,7 +117,25 @@ compose.desktop {
 
             macOS {
                 bundleID = "com.adzannotif.desktop"
-                iconFile.set(project.file("src/main/resources/icons/app_icon.png"))
+                dockName = "AdzanNotif"
+                appCategory = "public.app-category.utilities"
+                iconFile.set(project.file("src/main/resources/icons/app_icon.icns"))
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>LSMinimumSystemVersion</key>
+                        <string>13.0</string>
+                        <key>NSHighResolutionCapable</key>
+                        <true/>
+                        <key>NSSupportsAutomaticGraphicsSwitching</key>
+                        <true/>
+                        <key>NSUserNotificationAlertStyle</key>
+                        <string>alert</string>
+                        <key>NSLocationWhenInUseUsageDescription</key>
+                        <string>AdzanNotif uses your local coordinates offline to compute accurate prayer times and Qibla direction.</string>
+                        <key>NSLocationUsageDescription</key>
+                        <string>AdzanNotif uses your local coordinates offline to compute accurate prayer times and Qibla direction.</string>
+                    """.trimIndent()
+                }
             }
 
             linux {
@@ -94,7 +144,7 @@ compose.desktop {
                 menuGroup = "Utility"
                 appCategory = "Utility"
                 shortcut = true
-                debPackageVersion = "2.3.2"
+                debPackageVersion = "2.4.0"
                 iconFile.set(project.file("src/main/resources/icons/app_icon.png"))
             }
         }
@@ -113,7 +163,7 @@ tasks.register("packageNsis") {
 
     inputs.dir(appImageDir)
     inputs.file(nsiScript)
-    outputs.file(nsisDir.map { it.file("AdzanNotif-Desktop-2.3.2-setup.exe") })
+    outputs.file(nsisDir.map { it.file("AdzanNotif-Desktop-2.4.0-setup.exe") })
 
     doLast {
         val localAppData = System.getenv("LOCALAPPDATA")
@@ -130,12 +180,12 @@ tasks.register("packageNsis") {
 
         val outFolder = nsisDir.get().asFile
         outFolder.mkdirs()
-        val outFile = outFolder.resolve("AdzanNotif-Desktop-2.3.2-setup.exe")
+        val outFile = outFolder.resolve("AdzanNotif-Desktop-2.4.0-setup.exe")
 
         val proc = ProcessBuilder(
             makensis,
             "/V2",
-            "/DAPP_VERSION=2.3.2",
+            "/DAPP_VERSION=2.4.0",
             "/DSOURCE_DIR=${appImageDir.get().asFile.absolutePath}",
             "/DOUT_FILE=${outFile.absolutePath}",
             "/DICON_FILE=${iconFile.asFile.absolutePath}",
@@ -153,8 +203,8 @@ tasks.register<Zip>("packagePortableZip") {
     description = "Packages the Windows standalone distributable image as a portable ZIP archive."
     dependsOn("createDistributable")
     from(layout.buildDirectory.dir("compose/binaries/main/app/AdzanNotif Desktop")) {
-        into("AdzanNotif-Desktop-2.3.2")
+        into("AdzanNotif-Desktop-2.4.0")
     }
     destinationDirectory.set(layout.buildDirectory.dir("compose/binaries/main/portable"))
-    archiveFileName.set("AdzanNotif-Desktop-2.3.2-win64-portable.zip")
+    archiveFileName.set("AdzanNotif-Desktop-2.4.0-win64-portable.zip")
 }

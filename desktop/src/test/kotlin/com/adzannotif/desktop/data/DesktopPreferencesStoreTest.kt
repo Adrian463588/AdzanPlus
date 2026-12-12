@@ -43,6 +43,27 @@ class DesktopPreferencesStoreTest {
     }
 
     @Test
+    fun resolvesMacOsApplicationSupportAndCachesDirectoriesAndMigratesLegacyState() {
+        val tempHome = Files.createTempDirectory("adzanotif-macos-dirs")
+        val configDir = DesktopPreferencesStore.macOsConfigDir(tempHome.toString())
+        val cacheDir = DesktopPreferencesStore.macOsCacheDir(tempHome.toString())
+        assertEquals(tempHome.resolve("Library").resolve("Application Support").resolve("AdzanNotif"), configDir)
+        assertEquals(tempHome.resolve("Library").resolve("Caches").resolve("AdzanNotif"), cacheDir)
+
+        Files.createDirectories(configDir)
+        val legacyFile = configDir.resolve("state.json")
+        DesktopPreferencesStore(legacyFile).save(DesktopAppPreferences(audioVolumePercent = 68, startMinimizedAtLogin = true))
+
+        val migratedStore = DesktopPreferencesStore(
+            filePath = configDir.resolve("config.json"),
+            legacyFallbackPath = legacyFile,
+        )
+        val loaded = migratedStore.load()
+        assertEquals(68, loaded.audioVolumePercent)
+        assertTrue(loaded.startMinimizedAtLogin)
+    }
+
+    @Test
     fun resolvesLinuxXdgConfigAndDataDirectoriesAndMigratesLegacyState() {
         val tempHome = Files.createTempDirectory("adzanotif-xdg-test")
         val legacyDir = tempHome.resolve(".config").resolve("adzanotif")

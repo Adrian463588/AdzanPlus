@@ -1,15 +1,19 @@
 package com.adzannotif.desktop
 
+import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.KeyShortcut
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
@@ -26,6 +30,7 @@ import com.adzannotif.desktop.data.DesktopPreferencesStore
 import com.adzannotif.desktop.platform.DesktopOs
 import com.adzannotif.desktop.platform.DesktopPlatformFactory
 import com.adzannotif.desktop.platform.DesktopTrayHost
+import com.adzannotif.desktop.platform.macos.MacOsWindowIntegrator
 import com.adzannotif.desktop.ui.DesktopMainShell
 import com.adzannotif.desktop.ui.FloatingDesktopWidgetsHost
 import com.adzannotif.shared.domain.SharedThemeMode
@@ -49,17 +54,31 @@ fun main(args: Array<String>) {
         val stateDir = DesktopVerificationRunner.parseArgValue(args, "--state-dir=")?.let { Paths.get(it) }
         exitProcess(DesktopVerificationRunner.runLiveNotificationVerification(stateDir))
     }
-    if (args.any { it == "--verify-location-online" }) {
+    if (args.any { it == "--verify-location-online" || it == "--verify-online-location" }) {
         exitProcess(DesktopVerificationRunner.runOnlineLocationVerification())
     }
     DesktopVerificationRunner.parseArgValue(args, "--render-screenshots=")?.let { raw ->
         val outDir = if (raw.isBlank()) DesktopVerificationRunner.defaultShotPath() else Paths.get(raw)
-        exitProcess(DesktopVerificationRunner.renderAllScreenshots(outDir))
+        val osOverride = DesktopVerificationRunner.parseArgValue(args, "--os=")?.let { token ->
+            when (token.lowercase()) {
+                "macos", "mac", "darwin" -> DesktopOs.MACOS
+                "windows", "win" -> DesktopOs.WINDOWS
+                "linux", "ubuntu" -> DesktopOs.LINUX
+                else -> null
+            }
+        }
+        exitProcess(DesktopVerificationRunner.renderAllScreenshots(outDir, osOverride))
     }
 
     val startMinimized = args.any { it == "--minimized" }
     val dataDir = DesktopPreferencesStore.defaultDataDir()
     installStartupCrashLogger(dataDir)
+    if (DesktopOs.detect() == DesktopOs.MACOS) {
+        System.setProperty("apple.laf.useScreenMenuBar", "true")
+        System.setProperty("apple.awt.application.name", "AdzanNotif")
+        System.setProperty("apple.awt.application.appearance", "system")
+        System.setProperty("com.apple.mrj.application.apple.menu.about.name", "AdzanNotif")
+    }
     if (DesktopOs.detect() == DesktopOs.WINDOWS && System.getProperty("skiko.renderApi") == null) {
         // Avoids Direct3D device creation stalls on hybrid-GPU Windows laptops and keeps transparent widget alpha intact.
         System.setProperty("skiko.renderApi", "SOFTWARE")
@@ -74,9 +93,10 @@ fun main(args: Array<String>) {
         onNotificationAction = { actionKey ->
             val ctrl = controllerRef ?: return@create
             when (actionKey) {
-                "stop" -> ctrl.stopActiveAdhan()
+                "stop", "stop_audio" -> ctrl.stopActiveAdhan()
                 "snooze" -> ctrl.snoozeActiveAdhan(10)
-                "open" -> ctrl.setMainWindowVisible(true)
+                "snooze_5" -> ctrl.snoozeActiveAdhan(5)
+                "open", "open_dashboard" -> ctrl.setMainWindowVisible(true)
             }
         },
     )
@@ -131,10 +151,11 @@ fun main(args: Array<String>) {
                 }
             },
             state = windowState,
-            title = "AdzanNotif Desktop",
+            title = if (platform.os == DesktopOs.MACOS) "AdzanNotif" else "AdzanNotif Desktop",
             icon = appIcon,
             onPreviewKeyEvent = { ev ->
                 if (ev.type != KeyEventType.KeyDown) return@Window false
+                val cmdPressed = if (platform.os == DesktopOs.MACOS) ev.isMetaPressed else ev.isCtrlPressed
                 when {
                     ev.key == Key.Escape -> {
                         when {
@@ -145,82 +166,167 @@ fun main(args: Array<String>) {
                         }
                         true
                     }
-                    ev.isCtrlPressed && ev.key == Key.One -> { controller.selectTab(DesktopTab.TODAY); true }
-                    ev.isCtrlPressed && ev.key == Key.Two -> { controller.selectTab(DesktopTab.SCHEDULE); true }
-                    ev.isCtrlPressed && ev.key == Key.Three -> { controller.selectTab(DesktopTab.QIBLA); true }
-                    ev.isCtrlPressed && ev.key == Key.Four -> { controller.selectTab(DesktopTab.OBSERVATORY); true }
-                    ev.isCtrlPressed && ev.key == Key.Five -> { controller.selectTab(DesktopTab.HIJRI_CALENDAR); true }
-                    ev.isCtrlPressed && ev.key == Key.Six -> { controller.selectTab(DesktopTab.SETTINGS); true }
-                    ev.isCtrlPressed && ev.key == Key.Comma -> { controller.selectTab(DesktopTab.SETTINGS); true }
-                    ev.isCtrlPressed && ev.key == Key.W && trayHost.isActive -> { controller.setMainWindowVisible(false); true }
-                    ev.isCtrlPressed && ev.key == Key.Q -> { controller.quitApplication(); true }
+                    cmdPressed && ev.key == Key.One -> { controller.selectTab(DesktopTab.TODAY); true }
+                    cmdPressed && ev.key == Key.Two -> { controller.selectTab(DesktopTab.SCHEDULE); true }
+                    cmdPressed && ev.key == Key.Three -> { controller.selectTab(DesktopTab.QIBLA); true }
+                    cmdPressed && ev.key == Key.Four -> { controller.selectTab(DesktopTab.OBSERVATORY); true }
+                    cmdPressed && ev.key == Key.Five -> { controller.selectTab(DesktopTab.HIJRI_CALENDAR); true }
+                    cmdPressed && ev.key == Key.Six -> { controller.selectTab(DesktopTab.SETTINGS); true }
+                    cmdPressed && ev.key == Key.Comma -> { controller.selectTab(DesktopTab.SETTINGS); true }
+                    platform.os == DesktopOs.MACOS && cmdPressed && ev.key == Key.M -> { windowState.isMinimized = true; true }
+                    cmdPressed && ev.key == Key.W && trayHost.isActive -> { controller.setMainWindowVisible(false); true }
+                    cmdPressed && ev.key == Key.Q -> { controller.quitApplication(); true }
                     else -> false
                 }
             },
         ) {
             MenuBar {
-                Menu("File") {
-                    Item("Choose Location / Map...", onClick = { controller.openLocationDialog(true) })
-                    Item("Settings", onClick = { controller.selectTab(DesktopTab.SETTINGS) })
-                    Separator()
-                    if (trayHost.isActive) {
-                        Item("Hide to Tray", onClick = { controller.setMainWindowVisible(false) })
+                if (platform.os == DesktopOs.MACOS) {
+                    Menu("View") {
+                        Item("Today", shortcut = KeyShortcut(Key.One, meta = true), onClick = { controller.selectTab(DesktopTab.TODAY) })
+                        Item("30-Day Schedule", shortcut = KeyShortcut(Key.Two, meta = true), onClick = { controller.selectTab(DesktopTab.SCHEDULE) })
+                        Item("Qibla Compass", shortcut = KeyShortcut(Key.Three, meta = true), onClick = { controller.selectTab(DesktopTab.QIBLA) })
+                        Item("Astronomy Observatory", shortcut = KeyShortcut(Key.Four, meta = true), onClick = { controller.selectTab(DesktopTab.OBSERVATORY) })
+                        Item("Hijri Calendar", shortcut = KeyShortcut(Key.Five, meta = true), onClick = { controller.selectTab(DesktopTab.HIJRI_CALENDAR) })
+                        Item("Settings...", shortcut = KeyShortcut(Key.Comma, meta = true), onClick = { controller.selectTab(DesktopTab.SETTINGS) })
+                        Separator()
+                        Item("Choose Location / Map...", onClick = { controller.openLocationDialog(true) })
+                        Separator()
+                        Item("Light Appearance", onClick = { controller.setThemeMode(SharedThemeMode.LIGHT) })
+                        Item("Dark Appearance", onClick = { controller.setThemeMode(SharedThemeMode.DARK) })
+                        Item("Match System Appearance", onClick = { controller.setThemeMode(SharedThemeMode.SYSTEM) })
                     }
-                    Item("Quit AdzanNotif", onClick = { controller.quitApplication() })
-                }
-                Menu("Navigate") {
-                    Item("Today", onClick = { controller.selectTab(DesktopTab.TODAY) })
-                    Item("Monthly Schedule", onClick = { controller.selectTab(DesktopTab.SCHEDULE) })
-                    Item("Qibla Compass", onClick = { controller.selectTab(DesktopTab.QIBLA) })
-                    Item("Sky Observatory", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.OVERVIEW) })
-                    Item("Star Map", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.STAR_MAP) })
-                    Item("Hijri Calendar", onClick = { controller.selectTab(DesktopTab.HIJRI_CALENDAR) })
-                    Item("Settings", onClick = { controller.selectTab(DesktopTab.SETTINGS) })
-                }
-                Menu("Widgets") {
-                    CheckboxItem(
-                        text = "Prayer Schedule Widget",
-                        checked = state.preferences.prayerWidget.visible,
-                        onCheckedChange = { controller.togglePrayerWidget(it) },
-                    )
-                    CheckboxItem(
-                        text = "Compact Prayer Widget Mode",
-                        checked = state.preferences.prayerWidget.compactMode,
-                        onCheckedChange = { controller.togglePrayerWidgetCompact() },
-                    )
-                    CheckboxItem(
-                        text = "Moon Phase Widget",
-                        checked = state.preferences.moonWidget.visible,
-                        onCheckedChange = { controller.toggleMoonWidget(it) },
-                    )
-                    CheckboxItem(
-                        text = "Solar Tracker Widget",
-                        checked = state.preferences.sunWidget.visible,
-                        onCheckedChange = { controller.toggleSunWidget(it) },
-                    )
-                }
-                Menu("Alerts") {
-                    CheckboxItem(
-                        text = "Pause All Alerts",
-                        checked = state.preferences.alarmSettings.alertsPaused,
-                        onCheckedChange = { controller.togglePauseAlerts() },
-                    )
-                    Item("Stop Active Adhan", onClick = { controller.stopActiveAdhan() })
-                    Item("Send Test Notification", onClick = { controller.sendTestNotification() })
-                    Separator()
-                    Item("Light Theme", onClick = { controller.setThemeMode(SharedThemeMode.LIGHT) })
-                    Item("Dark Theme", onClick = { controller.setThemeMode(SharedThemeMode.DARK) })
-                    Item("Follow System Theme", onClick = { controller.setThemeMode(SharedThemeMode.SYSTEM) })
-                    Item("Alerts & System Settings...", onClick = {
-                        controller.selectTab(DesktopTab.SETTINGS)
-                        controller.selectSettingsTab(SettingsSectionTab.WIDGETS_SYSTEM)
-                    })
+                    Menu("Observatory") {
+                        Item("Sky Overview", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.OVERVIEW) })
+                        Item("Sun & Twilight Arc", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.SUN_DETAIL) })
+                        Item("Moon Phase & Cycle", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.MOON_DETAIL) })
+                        Item("2D Polar Star Map", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.STAR_MAP) })
+                        Separator()
+                        Item("Hijri Calendar", onClick = { controller.selectTab(DesktopTab.HIJRI_CALENDAR) })
+                    }
+                    Menu("Widgets") {
+                        CheckboxItem(
+                            text = "Prayer Widget",
+                            checked = state.preferences.prayerWidget.visible,
+                            onCheckedChange = { controller.togglePrayerWidget(it) },
+                        )
+                        CheckboxItem(
+                            text = "Compact Prayer Mode",
+                            checked = state.preferences.prayerWidget.compactMode,
+                            onCheckedChange = { controller.togglePrayerWidgetCompact() },
+                        )
+                        CheckboxItem(
+                            text = "Moon Widget",
+                            checked = state.preferences.moonWidget.visible,
+                            onCheckedChange = { controller.toggleMoonWidget(it) },
+                        )
+                        CheckboxItem(
+                            text = "Sun Widget",
+                            checked = state.preferences.sunWidget.visible,
+                            onCheckedChange = { controller.toggleSunWidget(it) },
+                        )
+                        Separator()
+                        Item("Reset Widget Positions", onClick = { controller.resetWidgetPositions() })
+                    }
+                    Menu("Audio & Alerts") {
+                        CheckboxItem(
+                            text = "Mute Adhan Audio",
+                            checked = state.preferences.audioMuted,
+                            onCheckedChange = { controller.toggleAudioMuted() },
+                        )
+                        Item("Stop Active Adhan", onClick = { controller.stopActiveAdhan() })
+                        CheckboxItem(
+                            text = "Pause All Alerts",
+                            checked = state.preferences.alarmSettings.alertsPaused,
+                            onCheckedChange = { controller.togglePauseAlerts() },
+                        )
+                        Item("Test Notification & Audio", onClick = { controller.sendTestNotification() })
+                    }
+                    Menu("Window") {
+                        Item("Minimize", shortcut = KeyShortcut(Key.M, meta = true), onClick = { windowState.isMinimized = true })
+                        if (trayHost.isActive) {
+                            Item("Close to Menu Bar", shortcut = KeyShortcut(Key.W, meta = true), onClick = { controller.setMainWindowVisible(false) })
+                        }
+                    }
+                } else {
+                    Menu("File") {
+                        Item("Choose Location / Map...", onClick = { controller.openLocationDialog(true) })
+                        Item("Settings", onClick = { controller.selectTab(DesktopTab.SETTINGS) })
+                        Separator()
+                        if (trayHost.isActive) {
+                            Item("Hide to Tray", onClick = { controller.setMainWindowVisible(false) })
+                        }
+                        Item("Quit AdzanNotif", onClick = { controller.quitApplication() })
+                    }
+                    Menu("Navigate") {
+                        Item("Today", onClick = { controller.selectTab(DesktopTab.TODAY) })
+                        Item("Monthly Schedule", onClick = { controller.selectTab(DesktopTab.SCHEDULE) })
+                        Item("Qibla Compass", onClick = { controller.selectTab(DesktopTab.QIBLA) })
+                        Item("Sky Observatory", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.OVERVIEW) })
+                        Item("Star Map", onClick = { controller.selectObservatorySubTab(ObservatorySubTab.STAR_MAP) })
+                        Item("Hijri Calendar", onClick = { controller.selectTab(DesktopTab.HIJRI_CALENDAR) })
+                        Item("Settings", onClick = { controller.selectTab(DesktopTab.SETTINGS) })
+                    }
+                    Menu("Widgets") {
+                        CheckboxItem(
+                            text = "Prayer Schedule Widget",
+                            checked = state.preferences.prayerWidget.visible,
+                            onCheckedChange = { controller.togglePrayerWidget(it) },
+                        )
+                        CheckboxItem(
+                            text = "Compact Prayer Widget Mode",
+                            checked = state.preferences.prayerWidget.compactMode,
+                            onCheckedChange = { controller.togglePrayerWidgetCompact() },
+                        )
+                        CheckboxItem(
+                            text = "Moon Phase Widget",
+                            checked = state.preferences.moonWidget.visible,
+                            onCheckedChange = { controller.toggleMoonWidget(it) },
+                        )
+                        CheckboxItem(
+                            text = "Solar Tracker Widget",
+                            checked = state.preferences.sunWidget.visible,
+                            onCheckedChange = { controller.toggleSunWidget(it) },
+                        )
+                    }
+                    Menu("Alerts") {
+                        CheckboxItem(
+                            text = "Pause All Alerts",
+                            checked = state.preferences.alarmSettings.alertsPaused,
+                            onCheckedChange = { controller.togglePauseAlerts() },
+                        )
+                        Item("Stop Active Adhan", onClick = { controller.stopActiveAdhan() })
+                        Item("Send Test Notification", onClick = { controller.sendTestNotification() })
+                        Separator()
+                        Item("Light Theme", onClick = { controller.setThemeMode(SharedThemeMode.LIGHT) })
+                        Item("Dark Theme", onClick = { controller.setThemeMode(SharedThemeMode.DARK) })
+                        Item("Follow System Theme", onClick = { controller.setThemeMode(SharedThemeMode.SYSTEM) })
+                        Item("Alerts & System Settings...", onClick = {
+                            controller.selectTab(DesktopTab.SETTINGS)
+                            controller.selectSettingsTab(SettingsSectionTab.WIDGETS_SYSTEM)
+                        })
+                    }
                 }
             }
             LaunchedEffect(window) {
                 val icons = loadMultiResWindowIcons()
                 if (icons.isNotEmpty()) {
                     window.iconImages = icons
+                }
+                if (platform.os == DesktopOs.MACOS) {
+                    MacOsWindowIntegrator.configureMainWindow(window)
+                    runCatching {
+                        val awtDesktop = java.awt.Desktop.getDesktop()
+                        if (awtDesktop.isSupported(java.awt.Desktop.Action.APP_PREFERENCES)) {
+                            awtDesktop.setPreferencesHandler {
+                                controller.setMainWindowVisible(true)
+                                controller.selectTab(DesktopTab.SETTINGS)
+                            }
+                        }
+                        if (awtDesktop.isSupported(java.awt.Desktop.Action.APP_QUIT_HANDLER)) {
+                            awtDesktop.setQuitHandler { _, _ -> controller.quitApplication() }
+                        }
+                    }
                 }
             }
             LaunchedEffect(state.isMainWindowVisible, state.windowFocusRequestNonce) {
@@ -242,6 +348,7 @@ fun main(args: Array<String>) {
                 state = state,
                 os = platform.os,
                 controller = controller,
+                titleDragArea = { bar -> WindowDraggableArea { bar() } },
             )
         }
 

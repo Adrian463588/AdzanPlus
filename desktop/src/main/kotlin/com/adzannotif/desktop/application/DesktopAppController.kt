@@ -17,6 +17,7 @@ import com.adzannotif.desktop.data.WidgetGeometry
 import com.adzannotif.desktop.platform.DesktopGeolocationResult
 import com.adzannotif.desktop.platform.DesktopPlatformBundle
 import com.adzannotif.desktop.platform.NotificationDispatchResult
+import com.adzannotif.desktop.platform.NotificationPermissionStatus
 import com.adzannotif.shared.domain.AppLanguage
 import com.adzannotif.shared.domain.AstronomyCalculator
 import com.adzannotif.shared.domain.MoonCycleDay
@@ -473,7 +474,8 @@ class DesktopAppController(
     }
 
     fun setLaunchAtLogin(enabled: Boolean) {
-        val result = platform.autostart.setEnabled(enabled)
+        val startMin = _uiState.value.preferences.startMinimizedAtLogin
+        val result = platform.autostart.setEnabled(enabled, startMin)
         if (result.isSuccess) {
             mutatePreferences(bumpRevision = false) { prefs ->
                 prefs.copy(launchAtLogin = enabled)
@@ -481,6 +483,37 @@ class DesktopAppController(
         } else {
             _uiState.value = _uiState.value.copy(
                 statusNotice = "Startup setting failed: ${result.exceptionOrNull()?.message ?: "unknown error"}",
+            )
+        }
+    }
+
+    fun setStartMinimizedAtLogin(enabled: Boolean) {
+        mutatePreferences(bumpRevision = false) { prefs ->
+            prefs.copy(startMinimizedAtLogin = enabled)
+        }
+        if (_uiState.value.preferences.launchAtLogin) {
+            platform.autostart.setEnabled(true, enabled)
+        }
+    }
+
+    fun notificationPermissionStatus(): NotificationPermissionStatus = platform.notifier.permissionStatus()
+
+    fun requestNotificationPermission(): NotificationPermissionStatus {
+        val status = platform.notifier.requestPermission()
+        val notice = when (status) {
+            NotificationPermissionStatus.GRANTED -> "Notifications are enabled in macOS Notification Center."
+            NotificationPermissionStatus.DENIED -> "Notifications are turned off in System Settings. Enable banners there to receive Adhan alerts."
+            NotificationPermissionStatus.NOT_DETERMINED -> "Respond to the macOS notification prompt when it appears."
+            NotificationPermissionStatus.UNAVAILABLE -> "Native Notification Center authorization is active in the bundled macOS app."
+        }
+        _uiState.value = _uiState.value.copy(statusNotice = notice)
+        return status
+    }
+
+    fun openSystemNotificationSettings() {
+        if (!platform.notifier.openSystemNotificationSettings()) {
+            _uiState.value = _uiState.value.copy(
+                statusNotice = "Open System Settings -> Notifications -> AdzanNotif to allow Time Sensitive alerts.",
             )
         }
     }
@@ -542,6 +575,29 @@ class DesktopAppController(
                 else -> prefs
             }
         }
+    }
+
+    fun resetWidgetPositions() {
+        val screens = BoundsSanitizer.currentMonitorBounds()
+        mutatePreferences(bumpRevision = false) { prefs ->
+            val prayerW = if (prefs.prayerWidget.compactMode) 320 else 360
+            val prayerH = if (prefs.prayerWidget.compactMode) 146 else 430
+            prefs.copy(
+                prayerWidget = BoundsSanitizer.clampToScreens(
+                    prefs.prayerWidget.copy(x = 40, y = 64, width = prayerW, height = prayerH, locked = false),
+                    screens,
+                ),
+                moonWidget = BoundsSanitizer.clampToScreens(
+                    prefs.moonWidget.copy(x = 420, y = 64, width = 264, height = 176, locked = false),
+                    screens,
+                ),
+                sunWidget = BoundsSanitizer.clampToScreens(
+                    prefs.sunWidget.copy(x = 420, y = 260, width = 264, height = 176, locked = false),
+                    screens,
+                ),
+            )
+        }
+        _uiState.value = _uiState.value.copy(statusNotice = "Widget positions reset to your primary display.")
     }
 
     fun showStatusNotice(message: String) {

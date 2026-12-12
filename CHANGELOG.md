@@ -4,6 +4,48 @@ All notable changes to AdzanPlus / AdzanNotif are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] - 2026-12-12
+
+### Highlights
+- **Native iOS & iPadOS App (`iosApp/`)**: Added a full SwiftUI and WidgetKit edition (`iOS 16.0+`) powered by a pure-Foundation SwiftPM engine (`AdzanNotifDomain`) with exact mathematical parity to `:core-prayer` and `:core-astronomy`, CoreLocation + MapKit sub-district picking, rolling 64-slot `UNUserNotificationCenter` scheduling, `<= 28s` Linear PCM `.caf` notification clips, Home Screen & Lock Screen widgets, and the full 500-star Celestial Observatory.
+- **Ubuntu Linux Desktop Edition**: Added FreeDesktop D-Bus urgent notifications, Ayatana `AppIndicator3` top-bar integration, `GeoClue2` / XDG Portal GPS lookup, PipeWire/PulseAudio/ALSA audio playback, headless Xvfb verification (`scripts/verify.sh`), and verified `.deb` + `.AppImage` packages.
+- **macOS Desktop Platform Integration**: Added `AdzanMacHelper.swift` (`UNUserNotificationCenter`, monochrome `NSStatusItem` Menu Bar Extra, `CLLocationManager`, `afplay`, `LaunchAgent` `--minimized`, wake/clock observers), unified screen MenuBar (`Cmd+1..6`), Spaces-compatible desktop widgets, and `scripts/verify-macos.sh`.
+- **Unified `v2.4.0` Release**: Synchronized version `2.4.0` across Android (`versionCode 9`), Windows, Ubuntu Linux, macOS, and iOS Xcode targets, with SHA-256 verified release installers for Windows, Ubuntu, and Android.
+
+### Added
+- **iOS & iPadOS (`iosApp/`)**:
+  - Created pure-Swift `AdzanNotifDomain` package (`Prayer/`, `Astronomy/`, `Location/`, `Scheduling/`, `Storage/`) with 98 embedded cities, Umm al-Qura Hijri conversion (1356–1500 AH), 500-star / 40-constellation catalog, `RollingNotificationPlanner` (enforcing iOS's 64-pending-notification limit), and `AppGroupSnapshotStore` (`group.com.adzannotif.app`).
+  - Built adaptive iPhone `TabView` / iPad `NavigationSplitView` screens: Home, 30-day Schedule (+ `ShareLink`), Qibla Compass (`CLHeading` + alignment haptics), Settings (+ custom audio `UIDocumentPickerViewController` + Light/Dark/System themes), `LocationPickerSheet` (`CLLocationManager` + `CLGeocoder` + `MKLocalSearch`), and Observatory (Dashboard + 24h bar, Sun Arc Canvas, dual-ellipse Moon Canvas + 30d cycle, zoom/pan Polar Star Map + 24h slider, Dual Hijri Calendar).
+  - Implemented `AdzanNotifWidgets` (`Prayer` Home Small/Medium/Large + Lock Screen Circular/Rectangular/Inline, `Moon` Small/Medium Canvas orb, `Sun` Small/Medium) using battery-free `Text(_:style:.timer)` countdowns.
+  - Bundled 7 Linear PCM notification `.caf` clips (`<= 28.00s` @ `22050Hz`) alongside 6 full `.mp3` Adhan recordings and `BGAppRefreshTask` replenishment (`scripts/verify-ios.sh`).
+- **Ubuntu Linux (`desktop/platform/linux/`)**:
+  - Added `LinuxNotifier` (`gdbus` / `notify-send` with urgency levels and `Stop Adhan` / `Snooze 10 min` / `Dismiss` actions), `LinuxAppIndicatorBridge`, `LinuxLocationProvider` (`org.freedesktop.GeoClue2` + `org.freedesktop.portal.Location`), `LinuxAudioPlayer` (`pw-play`/`paplay`/`aplay` + `JvmAudioPlayer`), systemd sleep monitor, and XDG autostart.
+  - Packaged `adzanotif-desktop_2.4.0_amd64.deb` and `adzanotif-desktop-2.4.0-x86_64.AppImage` validated in headless Xvfb + `dbus-run-session` (`scripts/verify.sh`).
+- **macOS (`desktop/platform/macos/` & `desktop/src/main/macos/AdzanMacHelper.swift`)**:
+  - Added `MacOsNotifier`, `MacOsAudioPlayer` (`afplay` + `NSOpenPanel`), `MacOsLocationProvider` (`CLLocationManager`), `MacOsAutostart` (`LaunchAgent`), `MacOsSystemEventMonitor`, `MacOsWindowIntegrator`, native Screen MenuBar (`apple.laf.useScreenMenuBar`), monochrome Menu Bar icons, `.icns` icon, and `scripts/verify-macos.sh`.
+- **Windows / Shared (`:shared`, `:core-astronomy`, `:desktop`)**:
+  - Extended `:core-astronomy` and `:shared` with cross-timezone civil `SunMath` / `MoonState` accuracy fixes, shared calculators, and multi-platform platform badges/shortcuts.
+
+### Changed
+- Bumped version manifests consistently to `2.4.0` (`desktop/build.gradle.kts`, `app/build.gradle.kts` `versionCode = 9`, `desktop/packaging/windows/installer.nsi`, `desktop/packaging/linux/adzanotif-desktop.desktop`, `LocationGeocodingService.USER_AGENT`, `scripts/verify.sh`, and `iosApp` `MARKETING_VERSION = 2.4.0`).
+
+### Fixed
+- Eliminated hardcoded `2.3.1`/`2.3.2` fallback versions inside `scripts/verify.sh` so `.deb` and `.AppImage` builds dynamically follow `packageVersion`.
+- Fixed iOS `UIDocumentPickerViewController` `UTType` list and removed conflicting `INFOPLIST_KEY_CFBundleDisplayName` in `AdzanNotif.xcodeproj`.
+- Resolved astronomy daylight-saving & civil timezone boundary edge cases in `AstronomyEngine.kt` and `MoonState.kt`.
+
+### Documentation & Installers
+- Upgraded root `README.md` with release badges, top multi-platform installer table, parity matrix, curated screenshots across `docs/screenshots/`, and verified documentation index.
+- Added [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), updated [iosApp/README.md](iosApp/README.md) and [ARCHITECTURE.md](ARCHITECTURE.md), and logged verification/tooling updates in `SKILLS_LOCK.md`.
+
+### Release Verification Checksums (SHA-256 — `v2.4.0`)
+- `AdzanNotif-Desktop-2.4.0-setup.exe` (Windows NSIS Installer, 95.42 MB): `54E3FFADE26C086DC57048E655B44CB61B17C1192A46F61048E42783E2AB9216`
+- `AdzanNotif-Desktop-2.4.0-win64-portable.zip` (Windows Portable ZIP, 108.73 MB): `49E42498FF54CC61C5A4A685B8E64FECB92233572C50B969C0BE4012B35A7DA9`
+- `AdzanNotif-Desktop-2.4.0.msi` (Windows MSI Package, 110.09 MB): `54DC83931EEF7BF187C104CF21A3B6A427DBFEFBA31950A31CA15602FC0709A3`
+- `adzanotif-desktop_2.4.0_amd64.deb` (Ubuntu/Debian `amd64`, 101.71 MB): `1BFE7C8C7E0C52D27F9B2E00616552F10ADE94849F444EB5C332694383B266E8`
+- `adzanotif-desktop-2.4.0-x86_64.AppImage` (Linux x86_64 AppImage, 110.73 MB): `A856985D19244844EBC4BD985C9791B4ACBEA8D783EAD00B0D5BCE9D2541AE18`
+- `AdzanPlus-2.4.0-android-release.apk` (Android APK, debug-key signed, 17.89 MB): `772973CDF5620605762A36D1E191514BB6AEDE4AF3057DC124CDD311BD7DD04E`
+
 ## [2.3.2] - 2026-12-12
 
 ### Fixed

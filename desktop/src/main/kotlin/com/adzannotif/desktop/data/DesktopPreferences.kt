@@ -64,6 +64,7 @@ data class DesktopAppPreferences(
     val missedGraceMinutes: Int = 15,
     val minimizeToTrayOnClose: Boolean = true,
     val launchAtLogin: Boolean = false,
+    val startMinimizedAtLogin: Boolean = false,
     val prayerWidget: WidgetGeometry = WidgetGeometry(x = 40, y = 64, width = 360, height = 430, visible = false),
     val moonWidget: WidgetGeometry = WidgetGeometry(x = 420, y = 64, width = 264, height = 176, visible = false),
     val sunWidget: WidgetGeometry = WidgetGeometry(x = 420, y = 260, width = 264, height = 176, visible = false),
@@ -183,6 +184,14 @@ class DesktopPreferencesStore(
             return base.resolve("adzannotif")
         }
 
+        fun macOsConfigDir(
+            userHome: String = System.getProperty("user.home"),
+        ): Path = Paths.get(userHome, "Library", "Application Support", "AdzanNotif")
+
+        fun macOsCacheDir(
+            userHome: String = System.getProperty("user.home"),
+        ): Path = Paths.get(userHome, "Library", "Caches", "AdzanNotif")
+
         fun defaultConfigDir(): Path {
             val os = System.getProperty("os.name").lowercase(Locale.ROOT)
             val home = System.getProperty("user.home")
@@ -191,7 +200,7 @@ class DesktopPreferencesStore(
                     val appData = System.getenv("APPDATA")?.takeIf { it.isNotBlank() }
                     if (appData != null) Paths.get(appData, "AdzanNotif") else Paths.get(home, "AppData", "Roaming", "AdzanNotif")
                 }
-                os.contains("mac") -> Paths.get(home, "Library", "Application Support", "AdzanNotif")
+                os.contains("mac") -> macOsConfigDir(home)
                 else -> linuxConfigDir(userHome = home)
             }
         }
@@ -201,24 +210,37 @@ class DesktopPreferencesStore(
             val home = System.getProperty("user.home")
             return when {
                 os.contains("win") -> defaultConfigDir()
-                os.contains("mac") -> defaultConfigDir()
+                os.contains("mac") -> macOsConfigDir(home)
                 else -> linuxDataDir(userHome = home)
+            }
+        }
+
+        fun defaultCacheDir(): Path {
+            val os = System.getProperty("os.name").lowercase(Locale.ROOT)
+            val home = System.getProperty("user.home")
+            return when {
+                os.contains("win") -> defaultDataDir().resolve("cache")
+                os.contains("mac") -> macOsCacheDir(home)
+                else -> Paths.get(System.getenv("XDG_CACHE_HOME")?.takeIf { it.isNotBlank() } ?: Paths.get(home, ".cache").toString(), "adzannotif")
             }
         }
 
         fun defaultStatePath(): Path {
             val os = System.getProperty("os.name").lowercase(Locale.ROOT)
-            return if (!os.contains("win") && !os.contains("mac")) {
-                defaultConfigDir().resolve("config.json")
-            } else {
+            return if (os.contains("win")) {
                 defaultConfigDir().resolve("state.json")
+            } else {
+                defaultConfigDir().resolve("config.json")
             }
         }
 
         fun defaultLegacyStatePath(): Path? {
             val os = System.getProperty("os.name").lowercase(Locale.ROOT)
-            if (os.contains("win") || os.contains("mac")) return null
+            if (os.contains("win")) return null
             val home = System.getProperty("user.home")
+            if (os.contains("mac")) {
+                return macOsConfigDir(home).resolve("state.json")
+            }
             val xdg = System.getenv("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }
             val base = if (xdg != null) Paths.get(xdg) else Paths.get(home, ".config")
             return base.resolve("adzanotif").resolve("state.json")

@@ -7,6 +7,9 @@ import com.adzannotif.desktop.application.DesktopUiState
 import com.adzannotif.desktop.application.ObservatorySubTab
 import com.adzannotif.desktop.platform.linux.LinuxAppIndicatorBridge
 import com.adzannotif.desktop.platform.linux.TrayMenuSnapshot
+import com.adzannotif.desktop.platform.macos.MacOsHelperBridge
+import com.adzannotif.desktop.platform.macos.MacOsHelperCommand
+import com.adzannotif.desktop.platform.macos.MacOsHelperMenuSnapshot
 import com.adzannotif.desktop.ui.DesktopStrings
 import com.adzannotif.desktop.ui.UiFormatters
 import com.adzannotif.shared.domain.AppLanguage
@@ -29,28 +32,68 @@ import javax.imageio.ImageIO
 class DesktopTrayHost {
     private var trayIcon: TrayIcon? = null
     private var linuxBridge: LinuxAppIndicatorBridge? = null
+    private var macOsHelperActive = false
     private var controller: DesktopAppController? = null
 
-    private var summaryItem = MenuItem("AdzanNotif Desktop")
+    private var summaryItem = MenuItem("AdzanNotif")
     private var scheduleMenu = Menu("Today's Schedule")
-    private var openItem = MenuItem("Open Main Dashboard")
+    private var openItem = MenuItem("Open AdzanNotif")
     private var openObservatoryItem = MenuItem("Open Astronomy Observatory")
     private var stopAdhanItem = MenuItem("Stop Active Adhan")
     private var muteItem = MenuItem("Mute Adhan Audio")
     private var prayerWidgetItem = MenuItem("Toggle Prayer Widget")
-    private var compactWidgetItem = MenuItem("Toggle Compact Widget Mode")
+    private var compactWidgetItem = MenuItem("Toggle Compact Prayer Mode")
     private var moonWidgetItem = MenuItem("Toggle Moon Widget")
     private var sunWidgetItem = MenuItem("Toggle Sun Widget")
+    private var resetWidgetsItem = MenuItem("Reset Widget Positions")
     private var pauseItem = MenuItem("Pause Alerts")
-    private var testAlertItem = MenuItem("Send Test Notification")
-    private var settingsItem = MenuItem("Settings")
+    private var testAlertItem = MenuItem("Test Notification & Audio")
+    private var settingsItem = MenuItem("Settings...")
     private var quitItem = MenuItem("Quit AdzanNotif")
 
     val isActive: Boolean
-        get() = (linuxBridge?.isActive == true) || (trayIcon != null)
+        get() = macOsHelperActive || (linuxBridge?.isActive == true) || (trayIcon != null)
 
     fun install(appController: DesktopAppController, onOpenWindow: () -> Unit) {
         this.controller = appController
+
+        if (DesktopOs.detect() == DesktopOs.MACOS) {
+            MacOsHelperBridge.setMenuActionHandler { action ->
+                when (action) {
+                    "open_dashboard" -> {
+                        appController.selectTab(DesktopTab.TODAY)
+                        onOpenWindow()
+                    }
+                    "open_observatory" -> {
+                        appController.selectTab(DesktopTab.OBSERVATORY)
+                        appController.selectObservatorySubTab(ObservatorySubTab.OVERVIEW)
+                        onOpenWindow()
+                    }
+                    "open_schedule" -> {
+                        appController.selectTab(DesktopTab.SCHEDULE)
+                        onOpenWindow()
+                    }
+                    "toggle_prayer_widget" -> appController.togglePrayerWidget()
+                    "toggle_prayer_compact" -> appController.togglePrayerWidgetCompact()
+                    "toggle_moon_widget" -> appController.toggleMoonWidget()
+                    "toggle_sun_widget" -> appController.toggleSunWidget()
+                    "reset_widget_positions" -> appController.resetWidgetPositions()
+                    "toggle_mute" -> appController.toggleAudioMuted()
+                    "stop_audio" -> appController.stopActiveAdhan()
+                    "toggle_pause_alerts" -> appController.togglePauseAlerts()
+                    "test_notification" -> appController.sendTestNotification()
+                    "open_settings" -> {
+                        appController.selectTab(DesktopTab.SETTINGS)
+                        onOpenWindow()
+                    }
+                    "quit" -> appController.quitApplication()
+                }
+            }
+            if (MacOsHelperBridge.ensureStarted()) {
+                macOsHelperActive = true
+                return
+            }
+        }
 
         if (DesktopOs.detect() == DesktopOs.LINUX) {
             val bridge = LinuxAppIndicatorBridge()
@@ -79,6 +122,7 @@ class DesktopTrayHost {
             compactWidgetItem.addActionListener { appController.togglePrayerWidgetCompact() }
             moonWidgetItem.addActionListener { appController.toggleMoonWidget() }
             sunWidgetItem.addActionListener { appController.toggleSunWidget() }
+            resetWidgetsItem.addActionListener { appController.resetWidgetPositions() }
             pauseItem.addActionListener { appController.togglePauseAlerts() }
             testAlertItem.addActionListener { appController.sendTestNotification() }
             settingsItem.addActionListener {
@@ -92,6 +136,8 @@ class DesktopTrayHost {
                 add(compactWidgetItem)
                 add(moonWidgetItem)
                 add(sunWidgetItem)
+                addSeparator()
+                add(resetWidgetsItem)
             }
 
             val menu = PopupMenu().apply {
@@ -154,6 +200,31 @@ class DesktopTrayHost {
             }
         } ?: emptyList()
 
+        val macCountdown = remainingMin?.let { mins ->
+            val h = mins / 60L
+            val m = mins % 60L
+            " • -%02d:%02d".format(h, m)
+        } ?: ""
+
+        if (macOsHelperActive && MacOsHelperBridge.isConnected()) {
+            MacOsHelperBridge.send(
+                MacOsHelperCommand.UpdateMenu(
+                    MacOsHelperMenuSnapshot(
+                        statusBarTitle = if (loc == null) "AdzanNotif" else "$nextName $nextTime$macCountdown",
+                        summaryText = summaryText,
+                        scheduleLines = scheduleRows,
+                        prayerWidgetVisible = state.preferences.prayerWidget.visible,
+                        compactMode = state.preferences.prayerWidget.compactMode,
+                        moonWidgetVisible = state.preferences.moonWidget.visible,
+                        sunWidgetVisible = state.preferences.sunWidget.visible,
+                        audioMuted = muted,
+                        isPlayingAudio = playing,
+                        alertsPaused = paused,
+                    ),
+                ),
+            )
+        }
+
         linuxBridge?.let { bridge ->
             if (bridge.isActive) {
                 bridge.update(
@@ -199,6 +270,10 @@ class DesktopTrayHost {
     }
 
     fun uninstall() {
+        if (macOsHelperActive) {
+            MacOsHelperBridge.shutdown()
+            macOsHelperActive = false
+        }
         linuxBridge?.stop()
         linuxBridge = null
         val icon = trayIcon ?: return
@@ -209,7 +284,12 @@ class DesktopTrayHost {
     }
 
     private fun loadTrayImage(): Image {
-        val stream = Thread.currentThread().contextClassLoader.getResourceAsStream("icons/app_icon_32.png")
+        val resourcePath = if (DesktopOs.detect() == DesktopOs.MACOS) {
+            "icons/menubar_template@2x.png"
+        } else {
+            "icons/app_icon_32.png"
+        }
+        val stream = Thread.currentThread().contextClassLoader.getResourceAsStream(resourcePath)
         if (stream != null) {
             runCatching { ImageIO.read(stream) }.getOrNull()?.let { return it }
         }

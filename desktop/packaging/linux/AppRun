@@ -1,5 +1,11 @@
 #!/bin/sh
 set -eu
 HERE="$(dirname "$(readlink -f "$0")")"
-export ADZANOTIF_EXEC="$HERE/usr/bin/AdzanNotif"
-exec "$HERE/usr/bin/AdzanNotif" "$@"
+if [ -x "$HERE/usr/bin/adzanotif-desktop" ]; then
+  exec "$HERE/usr/bin/adzanotif-desktop" "$@"
+elif [ -x "$HERE/usr/bin/AdzanNotif Desktop" ]; then
+  exec "$HERE/usr/bin/AdzanNotif Desktop" "$@"
+else
+  BIN="$(find "$HERE/usr/bin" -maxdepth 1 -type f -executable | head -n 1)"
+  exec "$BIN" "$@"
+fi

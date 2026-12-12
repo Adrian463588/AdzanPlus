@@ -9,7 +9,7 @@ ${StrStr}
   !define APP_NAME "AdzanNotif Desktop"
 !endif
 !ifndef APP_VERSION
-  !define APP_VERSION "2.3.2"
+  !define APP_VERSION "2.4.0"
 !endif
 !ifndef SOURCE_DIR
   !define SOURCE_DIR "..\..\build\compose\binaries\main\app\AdzanNotif Desktop"

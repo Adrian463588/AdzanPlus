@@ -323,5 +323,6 @@ object LinuxAppIndicatorProcess {
         }
 
         gtk.gtk_main()
+        exitProcess(0)
     }
 }

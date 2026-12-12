@@ -1,0 +1,470 @@
+[
+  {
+    "command": "page.select",
+    "params": {
+      "id": 1527
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "Ubuntu / Map & GeoClue2 GPS Picker",
+      "x": 990,
+      "y": 0,
+      "width": 860,
+      "height": 680,
+      "props": {
+        "fill": "#F6F9F7",
+        "stroke": "#C0C9C3",
+        "strokeWeight": 1,
+        "cornerRadius": 18,
+        "layout": "vertical",
+        "padding": [
+          20,
+          20,
+          20,
+          20
+        ],
+        "gap": 12,
+        "sizingH": "fixed",
+        "sizingV": "fixed",
+        "clip": true
+      },
+      "children": [
+        {
+          "type": "frame",
+          "props": {
+            "fill": "none",
+            "layout": "horizontal",
+            "mainAlign": "spaceBetween",
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "vertical",
+                "gap": 2,
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Select Location on Map",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 18,
+                    "fontWeight": 700,
+                    "fill": "#191C1B"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Ubuntu GeoClue2 GPS, OpenStreetMap search, or offline cities",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 400,
+                    "fill": "#3F4945"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#E9F0EC",
+                "cornerRadius": 10,
+                "layout": "horizontal",
+                "padding": [
+                  6,
+                  8,
+                  6,
+                  8
+                ],
+                "gap": 8,
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#006C4C",
+                    "cornerRadius": 8,
+                    "padding": [
+                      6,
+                      12,
+                      6,
+                      12
+                    ],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Map & GPS",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 600,
+                        "fill": "#FFFFFF"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": "Offline Cities (98)",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 500,
+                    "fill": "#3F4945"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Manual",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 500,
+                    "fill": "#3F4945"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "props": {
+            "fill": "none",
+            "layout": "horizontal",
+            "gap": 10,
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#FFFFFF",
+                "stroke": "#707974",
+                "strokeWeight": 1,
+                "cornerRadius": 10,
+                "layout": "horizontal",
+                "padding": [
+                  10,
+                  14,
+                  10,
+                  14
+                ],
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Terban, Yogyakarta",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 13,
+                    "fontWeight": 500,
+                    "fill": "#191C1B"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#D6F5E8",
+                "stroke": "#006C4C",
+                "strokeWeight": 1,
+                "cornerRadius": 10,
+                "layout": "horizontal",
+                "padding": [
+                  10,
+                  14,
+                  10,
+                  14
+                ],
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Use My Location (GeoClue2)",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 600,
+                    "fill": "#002114"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "props": {
+            "fill": "#FFF3D6",
+            "stroke": "#7A5900",
+            "strokeWeight": 1,
+            "cornerRadius": 10,
+            "layout": "horizontal",
+            "mainAlign": "spaceBetween",
+            "crossAlign": "center",
+            "padding": [
+              8,
+              12,
+              8,
+              12
+            ],
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "text",
+              "text": "Ubuntu Location Services disabled. Enable Settings -> Privacy -> Location Services.",
+              "props": {
+                "fontFamily": "Inter",
+                "fontSize": 12,
+                "fontWeight": 500,
+                "fill": "#261A00"
+              }
+            },
+            {
+              "type": "text",
+              "text": "Open Location Settings",
+              "props": {
+                "fontFamily": "Inter",
+                "fontSize": 12,
+                "fontWeight": 600,
+                "fill": "#7A5900"
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "OSM Map Viewport",
+          "props": {
+            "fill": "#DCE7E1",
+            "stroke": "#C0C9C3",
+            "strokeWeight": 1,
+            "cornerRadius": 14,
+            "layout": "vertical",
+            "mainAlign": "spaceBetween",
+            "padding": [
+              14,
+              14,
+              14,
+              14
+            ],
+            "sizingH": "fill",
+            "sizingV": "fill"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#FFFFFF",
+                "stroke": "#C0C9C3",
+                "strokeWeight": 1,
+                "cornerRadius": 10,
+                "layout": "vertical",
+                "gap": 4,
+                "padding": [
+                  8,
+                  12,
+                  8,
+                  12
+                ],
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Terban, Gondokusuman, Yogyakarta  (-7.7819, 110.3746)",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "fill": "#006C4C"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Sub-district result \u2022 Gondokusuman \u2022 Yogyakarta \u2022 Asia/Jakarta (WIB)",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 11,
+                    "fontWeight": 400,
+                    "fill": "#3F4945"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#FFFFFF",
+                "stroke": "#006C4C",
+                "strokeWeight": 2,
+                "cornerRadius": 999,
+                "padding": [
+                  8,
+                  16,
+                  8,
+                  16
+                ],
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Pin: Terban, Gondokusuman, Yogyakarta",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 700,
+                    "fill": "#006C4C"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "horizontal",
+                "mainAlign": "spaceBetween",
+                "crossAlign": "center",
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "OpenStreetMap contributors \u2022 Disk cache active",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 11,
+                    "fontWeight": 400,
+                    "fill": "#3F4945"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Zoom 15   [+]  [-]  [Center]",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 11,
+                    "fontWeight": 600,
+                    "fill": "#191C1B"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "props": {
+            "fill": "#EFF5F2",
+            "stroke": "#C0C9C3",
+            "strokeWeight": 1,
+            "cornerRadius": 12,
+            "layout": "horizontal",
+            "mainAlign": "spaceBetween",
+            "crossAlign": "center",
+            "padding": [
+              12,
+              14,
+              12,
+              14
+            ],
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "vertical",
+                "gap": 2,
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Terban, Gondokusuman, Yogyakarta",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 14,
+                    "fontWeight": 700,
+                    "fill": "#191C1B"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "Lat -7.781900   Lon 110.374600   TZ Asia/Jakarta   Qibla 294.7 NW",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 400,
+                    "fill": "#3F4945"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#006C4C",
+                "cornerRadius": 10,
+                "padding": [
+                  10,
+                  18,
+                  10,
+                  18
+                ],
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Use Selected Location",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "fill": "#FFFFFF"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
