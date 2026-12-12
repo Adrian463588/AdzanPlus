@@ -8,19 +8,27 @@ import com.adzannotif.desktop.application.DesktopTab
 import com.adzannotif.desktop.application.ObservatorySubTab
 import com.adzannotif.desktop.application.SettingsSectionTab
 import com.adzannotif.desktop.data.DesktopPreferencesStore
+import com.adzannotif.desktop.data.GeocodeOutcome
+import com.adzannotif.desktop.data.SlippyMapMath
+import com.adzannotif.desktop.data.TileLoadResult
+import com.adzannotif.desktop.platform.DesktopGeolocationResult
 import com.adzannotif.desktop.platform.DesktopOs
 import com.adzannotif.desktop.platform.DesktopPlatformFactory
 import com.adzannotif.desktop.ui.AdzanDesktopTheme
 import com.adzannotif.desktop.ui.DesktopMainShell
+import com.adzannotif.desktop.ui.LocationPickerContent
 import com.adzannotif.desktop.ui.MoonWidgetCard
 import com.adzannotif.desktop.ui.PrayerWidgetCard
 import com.adzannotif.desktop.ui.SunWidgetCard
+import com.adzannotif.shared.domain.AppLanguage
 import com.adzannotif.shared.domain.OfflineCityCatalog
 import com.adzannotif.shared.domain.PrayerScheduleCalculator
 import com.adzannotif.shared.domain.SharedCelestialAlertType
+import com.adzannotif.shared.domain.SharedLocationInfo
 import com.adzannotif.shared.domain.SharedThemeMode
 import com.adzannotif.shared.domain.SharedUserSettings
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -145,6 +153,63 @@ object DesktopVerificationRunner {
         return if (allPassed) 0 else 1
     }
 
+    fun runOnlineLocationVerification(): Int {
+        val tempDir = Files.createTempDirectory("adzanotif-loc-verify-")
+        val statePath = tempDir.resolve("verify-loc.json")
+        val store = DesktopPreferencesStore(statePath)
+        val platform = DesktopPlatformFactory.create()
+        val controller = DesktopAppController(store = store, platform = platform)
+        controller.start()
+
+        val searchOutcome = runBlocking {
+            controller.geocoder.search("Terban, Yogyakarta", AppLanguage.INDONESIAN)
+        }
+        val searchOk = searchOutcome is GeocodeOutcome.Success && searchOutcome.value.isNotEmpty()
+        val searched = (searchOutcome as? GeocodeOutcome.Success)?.value?.firstOrNull()
+        println("[VERIFY_LOC] SearchTerbanOk=$searchOk first=${searched?.shortLabel} lat=${searched?.latitude} lon=${searched?.longitude} tz=${searched?.suggestedTimezoneId}")
+
+        val reverseOutcome = runBlocking {
+            controller.geocoder.reverse(-7.7956, 110.3695, AppLanguage.INDONESIAN)
+        }
+        val reverseOk = reverseOutcome is GeocodeOutcome.Success
+        val reversed = (reverseOutcome as? GeocodeOutcome.Success)?.value
+        println("[VERIFY_LOC] ReverseGeocodeOk=$reverseOk label=${reversed?.shortLabel}")
+
+        val gpsResult = controller.detectCurrentLocation()
+        val gpsOk = gpsResult is DesktopGeolocationResult.Success
+        when (gpsResult) {
+            is DesktopGeolocationResult.Success -> {
+                val revGps = runBlocking {
+                    controller.geocoder.reverse(gpsResult.latitude, gpsResult.longitude, AppLanguage.INDONESIAN)
+                }
+                val gpsLabel = (revGps as? GeocodeOutcome.Success)?.value?.shortLabel ?: "fallback"
+                println("[VERIFY_LOC] WindowsGpsOk=true lat=${gpsResult.latitude} lon=${gpsResult.longitude} acc=${gpsResult.accuracyMeters} src=${gpsResult.source} label=$gpsLabel")
+            }
+            else -> println("[VERIFY_LOC] WindowsGpsOk=false state=$gpsResult")
+        }
+
+        val tileResult = runBlocking { controller.tileRepository.loadTile(z = 15, x = 26425, y = 17094) }
+        val tilesOk = tileResult is TileLoadResult.Loaded
+        println("[VERIFY_LOC] OsmTileOk=$tilesOk")
+
+        val chosenLat = searched?.latitude ?: -7.7785
+        val chosenLon = searched?.longitude ?: 110.3765
+        val chosenName = searched?.shortLabel ?: "Terban, Gondokusuman, Yogyakarta"
+        val chosenCountry = searched?.country ?: "Indonesia"
+        val chosenTz = searched?.suggestedTimezoneId ?: "Asia/Jakarta"
+        controller.saveMapLocation(chosenName, chosenCountry, chosenLat, chosenLon, 113.0, chosenTz, isAutoDetected = gpsOk)
+
+        val updated = controller.uiState.value
+        val persisted = store.load().userSettings.selectedLocation
+        val syncOk = persisted?.name == chosenName && updated.todaySchedule != null && updated.qibla != null && updated.sunInfo != null && updated.starMapData != null
+        println("[VERIFY_LOC] SyncOk=$syncOk savedName=${persisted?.name} dhuhr=${updated.todaySchedule?.dhuhr} qibla=${"%.1f".format(updated.qibla?.direction ?: 0.0)}")
+
+        controller.shutdown()
+        val passed = searchOk && reverseOk && tilesOk && syncOk
+        println("[VERIFY_LOC] ONLINE_PASS=$passed gpsDetected=$gpsOk")
+        return if (passed) 0 else 1
+    }
+
     fun renderAllScreenshots(outputDir: Path): Int {
         Files.createDirectories(outputDir)
         val statePath = Files.createTempDirectory("adzanotif-shots-").resolve("state.json")
@@ -237,6 +302,68 @@ object DesktopVerificationRunner {
                 }
             },
             "widget_sun.png",
+        )
+
+        val terbanLoc = SharedLocationInfo(
+            id = "map_terban",
+            name = "Terban, Gondokusuman, Yogyakarta",
+            country = "Indonesia",
+            latitude = -7.7785,
+            longitude = 110.3765,
+            elevation = 113.0,
+            timeZoneId = "Asia/Jakarta",
+            isAutoDetected = true,
+        )
+        // Warm the exact OSM tiles for Terban, Yogyakarta z=14 viewport so Light & Dark shots show live streets
+        runBlocking {
+            val tiles = SlippyMapMath.tilesForViewport(
+                centerLat = terbanLoc.latitude,
+                centerLon = terbanLoc.longitude,
+                zoom = 14,
+                viewportWidthPx = 760f,
+                viewportHeightPx = 420f,
+            )
+            tiles.forEach { t ->
+                controller.tileRepository.loadTile(t.z, t.x, t.y)
+            }
+        }
+        savePng(
+            ImageComposeScene(820, 680, Density(1f), Dispatchers.Unconfined) {
+                AdzanDesktopTheme(SharedThemeMode.LIGHT) {
+                    LocationPickerContent(
+                        currentLocation = terbanLoc,
+                        language = AppLanguage.ENGLISH,
+                        themeMode = SharedThemeMode.LIGHT,
+                        geocoder = controller.geocoder,
+                        tileRepository = controller.tileRepository,
+                        onDetectGps = { DesktopGeolocationResult.TimedOut },
+                        onOpenOsLocationSettings = { true },
+                        onDismiss = {},
+                        onSelectCity = {},
+                        onSaveMapLocation = { _, _, _, _, _, _, _ -> },
+                    )
+                }
+            },
+            "location_picker_light.png",
+        )
+        savePng(
+            ImageComposeScene(820, 680, Density(1f), Dispatchers.Unconfined) {
+                AdzanDesktopTheme(SharedThemeMode.DARK) {
+                    LocationPickerContent(
+                        currentLocation = terbanLoc,
+                        language = AppLanguage.ENGLISH,
+                        themeMode = SharedThemeMode.DARK,
+                        geocoder = controller.geocoder,
+                        tileRepository = controller.tileRepository,
+                        onDetectGps = { DesktopGeolocationResult.TimedOut },
+                        onOpenOsLocationSettings = { true },
+                        onDismiss = {},
+                        onSelectCity = {},
+                        onSaveMapLocation = { _, _, _, _, _, _, _ -> },
+                    )
+                }
+            },
+            "location_picker_dark.png",
         )
 
         controller.shutdown()

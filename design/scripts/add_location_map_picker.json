@@ -1,0 +1,966 @@
+[
+  {
+    "command": "page.select",
+    "params": {
+      "index": 0
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "Desktop / Location Map Picker / Light",
+      "x": 0,
+      "y": 920,
+      "width": 780,
+      "height": 640,
+      "props": {
+        "fill": "#FFFFFF",
+        "stroke": "#C0C9C3",
+        "strokeWeight": 1,
+        "cornerRadius": 18,
+        "layout": "vertical",
+        "padding": [20, 20, 20, 20],
+        "gap": 12,
+        "sizingH": "fixed",
+        "sizingV": "fixed",
+        "clip": true
+      },
+      "children": [
+        {
+          "type": "frame",
+          "name": "Header / Title Row",
+          "props": {
+            "fill": "none",
+            "layout": "horizontal",
+            "mainAlign": "spaceBetween",
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "horizontal",
+                "gap": 10,
+                "crossAlign": "center",
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Choose Location",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 20,
+                    "fontWeight": 600,
+                    "fill": "#191C1B"
+                  }
+                },
+                {
+                  "type": "frame",
+                  "name": "Badge / Online Map",
+                  "props": {
+                    "fill": "#D6F5E8",
+                    "cornerRadius": 999,
+                    "padding": [4, 10, 4, 10],
+                    "layout": "horizontal",
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Online Map & GPS",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 11,
+                        "fontWeight": 600,
+                        "fill": "#002114"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "name": "Mode Switcher",
+              "props": {
+                "fill": "#E4ECE7",
+                "cornerRadius": 10,
+                "padding": [3, 3, 3, 3],
+                "layout": "horizontal",
+                "gap": 4,
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#006C4C",
+                    "cornerRadius": 8,
+                    "padding": [6, 12, 6, 12],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Map & GPS",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 600,
+                        "fill": "#FFFFFF"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "none",
+                    "cornerRadius": 8,
+                    "padding": [6, 12, 6, 12],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Offline Cities",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "fill": "#3F4945"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "none",
+                    "cornerRadius": 8,
+                    "padding": [6, 12, 6, 12],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Manual",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "fill": "#3F4945"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Search & GPS Toolbar",
+          "props": {
+            "fill": "none",
+            "layout": "horizontal",
+            "gap": 10,
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "name": "Search Input",
+              "props": {
+                "fill": "#F6F9F7",
+                "stroke": "#C0C9C3",
+                "strokeWeight": 1,
+                "cornerRadius": 10,
+                "padding": [10, 14, 10, 14],
+                "layout": "horizontal",
+                "crossAlign": "center",
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Terban, Yogyakarta",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 13,
+                    "fontWeight": 500,
+                    "fill": "#191C1B"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "name": "Button / Use My Location",
+              "height": 40,
+              "props": {
+                "fill": "#D6F5E8",
+                "stroke": "#006C4C",
+                "strokeWeight": 1,
+                "cornerRadius": 10,
+                "padding": [0, 14, 0, 14],
+                "layout": "horizontal",
+                "crossAlign": "center",
+                "sizingH": "hug",
+                "sizingV": "fixed"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Use My Location",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "fill": "#002114"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Interactive Map Viewport / Light",
+          "height": 392,
+          "props": {
+            "fill": "#E8EFEA",
+            "stroke": "#C0C9C3",
+            "strokeWeight": 1,
+            "cornerRadius": 14,
+            "layout": "vertical",
+            "padding": [14, 14, 14, 14],
+            "mainAlign": "spaceBetween",
+            "sizingH": "fill",
+            "sizingV": "fixed",
+            "clip": true
+          },
+          "children": [
+            {
+              "type": "frame",
+              "name": "Map Top Hint Pill",
+              "props": {
+                "fill": "#FFFFFF",
+                "stroke": "#C0C9C3",
+                "strokeWeight": 1,
+                "cornerRadius": 999,
+                "padding": [6, 12, 6, 12],
+                "layout": "horizontal",
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Click or drag pin • Scroll to zoom",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "fill": "#3F4945"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "name": "Center Pin Indicator",
+              "props": {
+                "fill": "#006C4C",
+                "stroke": "#FFFFFF",
+                "strokeWeight": 3,
+                "cornerRadius": 999,
+                "padding": [8, 12, 8, 12],
+                "layout": "horizontal",
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Pin: Terban, Gondokusuman",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 600,
+                    "fill": "#FFFFFF"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "name": "Map Bottom Overlay",
+              "props": {
+                "fill": "none",
+                "layout": "horizontal",
+                "mainAlign": "spaceBetween",
+                "crossAlign": "max",
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#FFFFFF",
+                    "stroke": "#C0C9C3",
+                    "strokeWeight": 1,
+                    "cornerRadius": 8,
+                    "padding": [4, 8, 4, 8],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "© OpenStreetMap contributors • z15",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 10,
+                        "fontWeight": 500,
+                        "fill": "#3F4945"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#FFFFFF",
+                    "stroke": "#C0C9C3",
+                    "strokeWeight": 1,
+                    "cornerRadius": 10,
+                    "padding": [4, 10, 4, 10],
+                    "layout": "horizontal",
+                    "gap": 10,
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "−   |   +   |   Center Pin",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 600,
+                        "fill": "#191C1B"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Footer / Resolved Place & Confirm",
+          "props": {
+            "fill": "#F6F9F7",
+            "stroke": "#C0C9C3",
+            "strokeWeight": 1,
+            "cornerRadius": 12,
+            "padding": [12, 16, 12, 16],
+            "layout": "horizontal",
+            "mainAlign": "spaceBetween",
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "vertical",
+                "gap": 3,
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Terban, Gondokusuman, Yogyakarta",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "fill": "#191C1B"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "-7.7785, 110.3765  •  Asia/Jakarta  •  Map pin",
+                  "props": {
+                    "fontFamily": "Liberation Mono",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "fill": "#3F4945"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "horizontal",
+                "gap": 8,
+                "crossAlign": "center",
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "height": 38,
+                  "props": {
+                    "fill": "none",
+                    "stroke": "#C0C9C3",
+                    "strokeWeight": 1,
+                    "cornerRadius": 10,
+                    "padding": [0, 14, 0, 14],
+                    "layout": "horizontal",
+                    "crossAlign": "center",
+                    "sizingH": "hug",
+                    "sizingV": "fixed"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cancel",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 13,
+                        "fontWeight": 500,
+                        "fill": "#3F4945"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "height": 38,
+                  "props": {
+                    "fill": "#006C4C",
+                    "cornerRadius": 10,
+                    "padding": [0, 18, 0, 18],
+                    "layout": "horizontal",
+                    "crossAlign": "center",
+                    "sizingH": "hug",
+                    "sizingV": "fixed"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Use This Location",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 13,
+                        "fontWeight": 600,
+                        "fill": "#FFFFFF"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "command": "node.create",
+    "params": {
+      "type": "frame",
+      "name": "Desktop / Location Map Picker / Dark",
+      "x": 840,
+      "y": 920,
+      "width": 780,
+      "height": 640,
+      "props": {
+        "fill": "#131B18",
+        "stroke": "#3F4944",
+        "strokeWeight": 1,
+        "cornerRadius": 18,
+        "layout": "vertical",
+        "padding": [20, 20, 20, 20],
+        "gap": 12,
+        "sizingH": "fixed",
+        "sizingV": "fixed",
+        "clip": true
+      },
+      "children": [
+        {
+          "type": "frame",
+          "name": "Header / Title Row Dark",
+          "props": {
+            "fill": "none",
+            "layout": "horizontal",
+            "mainAlign": "spaceBetween",
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "horizontal",
+                "gap": 10,
+                "crossAlign": "center",
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Choose Location",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 20,
+                    "fontWeight": 600,
+                    "fill": "#E1E3DF"
+                  }
+                },
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#00513C",
+                    "cornerRadius": 999,
+                    "padding": [4, 10, 4, 10],
+                    "layout": "horizontal",
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "GPS Active",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 11,
+                        "fontWeight": 600,
+                        "fill": "#A4F2D2"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#22302A",
+                "cornerRadius": 10,
+                "padding": [3, 3, 3, 3],
+                "layout": "horizontal",
+                "gap": 4,
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#88D6B7",
+                    "cornerRadius": 8,
+                    "padding": [6, 12, 6, 12],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Map & GPS",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 600,
+                        "fill": "#003829"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "none",
+                    "cornerRadius": 8,
+                    "padding": [6, 12, 6, 12],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Offline Cities",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "fill": "#BFC9C3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "none",
+                    "cornerRadius": 8,
+                    "padding": [6, 12, 6, 12],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Manual",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 500,
+                        "fill": "#BFC9C3"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "props": {
+            "fill": "none",
+            "layout": "horizontal",
+            "gap": 10,
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#0F1513",
+                "stroke": "#3F4944",
+                "strokeWeight": 1,
+                "cornerRadius": 10,
+                "padding": [10, 14, 10, 14],
+                "layout": "horizontal",
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Search neighborhood, district, or city...",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 13,
+                    "fontWeight": 400,
+                    "fill": "#BFC9C3"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "height": 40,
+              "props": {
+                "fill": "#00513C",
+                "stroke": "#88D6B7",
+                "strokeWeight": 1,
+                "cornerRadius": 10,
+                "padding": [0, 14, 0, 14],
+                "layout": "horizontal",
+                "crossAlign": "center",
+                "sizingH": "hug",
+                "sizingV": "fixed"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Use My Location",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 13,
+                    "fontWeight": 600,
+                    "fill": "#A4F2D2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Interactive Map Viewport / Dark",
+          "height": 392,
+          "props": {
+            "fill": "#0B1525",
+            "stroke": "#213350",
+            "strokeWeight": 1,
+            "cornerRadius": 14,
+            "layout": "vertical",
+            "padding": [14, 14, 14, 14],
+            "mainAlign": "spaceBetween",
+            "sizingH": "fill",
+            "sizingV": "fixed",
+            "clip": true
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#111D30",
+                "stroke": "#213350",
+                "strokeWeight": 1,
+                "cornerRadius": 999,
+                "padding": [6, 12, 6, 12],
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "GPS lock ±111 m (Wi-Fi) • Drag pin to fine-tune",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "fill": "#9BB3D8"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "#88D6B7",
+                "stroke": "#0F1513",
+                "strokeWeight": 3,
+                "cornerRadius": 999,
+                "padding": [8, 12, 8, 12],
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Pin: Terban, Gondokusuman",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 12,
+                    "fontWeight": 600,
+                    "fill": "#003829"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "horizontal",
+                "mainAlign": "spaceBetween",
+                "crossAlign": "max",
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#131B18",
+                    "stroke": "#3F4944",
+                    "strokeWeight": 1,
+                    "cornerRadius": 8,
+                    "padding": [4, 8, 4, 8],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "© OpenStreetMap contributors • z15",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 10,
+                        "fontWeight": 500,
+                        "fill": "#BFC9C3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "props": {
+                    "fill": "#131B18",
+                    "stroke": "#3F4944",
+                    "strokeWeight": 1,
+                    "cornerRadius": 10,
+                    "padding": [4, 10, 4, 10],
+                    "sizingH": "hug",
+                    "sizingV": "hug"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "−   |   +   |   Center Pin",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 12,
+                        "fontWeight": 600,
+                        "fill": "#E1E3DF"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "props": {
+            "fill": "#0F1513",
+            "stroke": "#3F4944",
+            "strokeWeight": 1,
+            "cornerRadius": 12,
+            "padding": [12, 16, 12, 16],
+            "layout": "horizontal",
+            "mainAlign": "spaceBetween",
+            "crossAlign": "center",
+            "sizingH": "fill",
+            "sizingV": "hug"
+          },
+          "children": [
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "vertical",
+                "gap": 3,
+                "sizingH": "fill",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "text",
+                  "text": "Terban, Gondokusuman, Yogyakarta",
+                  "props": {
+                    "fontFamily": "Inter",
+                    "fontSize": 15,
+                    "fontWeight": 600,
+                    "fill": "#E1E3DF"
+                  }
+                },
+                {
+                  "type": "text",
+                  "text": "-7.7790, 110.3739  •  Asia/Jakarta  •  Windows GPS",
+                  "props": {
+                    "fontFamily": "Liberation Mono",
+                    "fontSize": 11,
+                    "fontWeight": 500,
+                    "fill": "#BFC9C3"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "props": {
+                "fill": "none",
+                "layout": "horizontal",
+                "gap": 8,
+                "crossAlign": "center",
+                "sizingH": "hug",
+                "sizingV": "hug"
+              },
+              "children": [
+                {
+                  "type": "frame",
+                  "height": 38,
+                  "props": {
+                    "fill": "none",
+                    "stroke": "#3F4944",
+                    "strokeWeight": 1,
+                    "cornerRadius": 10,
+                    "padding": [0, 14, 0, 14],
+                    "layout": "horizontal",
+                    "crossAlign": "center",
+                    "sizingH": "hug",
+                    "sizingV": "fixed"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Cancel",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 13,
+                        "fontWeight": 500,
+                        "fill": "#BFC9C3"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "height": 38,
+                  "props": {
+                    "fill": "#88D6B7",
+                    "cornerRadius": 10,
+                    "padding": [0, 18, 0, 18],
+                    "layout": "horizontal",
+                    "crossAlign": "center",
+                    "sizingH": "hug",
+                    "sizingV": "fixed"
+                  },
+                  "children": [
+                    {
+                      "type": "text",
+                      "text": "Use This Location",
+                      "props": {
+                        "fontFamily": "Inter",
+                        "fontSize": 13,
+                        "fontWeight": 600,
+                        "fill": "#003829"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

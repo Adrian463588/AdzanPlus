@@ -13,19 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AudioFile
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -52,7 +48,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.adzannotif.core.prayer.CalculationMethod
 import com.adzannotif.core.prayer.HighLatitudeRule
 import com.adzannotif.core.prayer.Madhab
@@ -62,7 +57,6 @@ import com.adzannotif.desktop.application.DesktopUiState
 import com.adzannotif.desktop.application.SettingsSectionTab
 import com.adzannotif.desktop.platform.DesktopOs
 import com.adzannotif.shared.domain.AppLanguage
-import com.adzannotif.shared.domain.OfflineCityCatalog
 import com.adzannotif.shared.domain.SharedAdhanSoundType
 import com.adzannotif.shared.domain.SharedAdhanVoice
 import com.adzannotif.shared.domain.SharedCelestialAlertType
@@ -70,7 +64,6 @@ import com.adzannotif.shared.domain.SharedThemeMode
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.FilenameFilter
-import java.time.ZoneId
 import kotlin.math.roundToInt
 
 private val CONFIGURABLE_PRAYERS = listOf(
@@ -175,9 +168,11 @@ private fun LocationAndMethodSection(
         ) {
             val loc = u.selectedLocation
             SectionHeading(
-                title = if (isId) "Lokasi Aktif (Offline)" else "Active Location (Offline)",
-                subtitle = if (loc != null) "${loc.name}, ${loc.country} • ${UiFormatters.formatCoord(loc.latitude, loc.longitude)} (${loc.timeZoneId})"
-                else if (isId) "Belum ada lokasi dipilih" else "No location selected",
+                title = if (isId) "Lokasi Aktif" else "Active Location",
+                subtitle = if (loc != null) {
+                    val modeTag = if (loc.isAutoDetected) "GPS" else if (loc.id.startsWith("map_")) (if (isId) "Peta" else "Map") else (if (isId) "Offline" else "Catalog")
+                    "${loc.name}, ${loc.country} • ${UiFormatters.formatCoord(loc.latitude, loc.longitude)} (${loc.timeZoneId}, $modeTag)"
+                } else if (isId) "Belum ada lokasi dipilih" else "No location selected",
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (loc != null) {
@@ -186,7 +181,7 @@ private fun LocationAndMethodSection(
                     }
                 }
                 Button(onClick = { controller.openLocationDialog(true) }) {
-                    Text(if (isId) "Pilih Kota / Koordinat" else "Choose City / Coordinates")
+                    Text(if (isId) "Pilih di Peta / Koordinat" else "Choose on Map / GPS")
                 }
             }
         }
@@ -736,166 +731,6 @@ private fun <T> DropdownSettingRow(
                             onSelect(value)
                         },
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun OfflineLocationDialog(
-    language: AppLanguage,
-    onDismiss: () -> Unit,
-    onSelectCity: (com.adzannotif.shared.domain.SharedLocationInfo) -> Unit,
-    onSaveCustom: (String, Double, Double, Double, String) -> Unit,
-) {
-    val isId = language == AppLanguage.INDONESIAN
-    var query by remember { mutableStateOf("") }
-    var showCustom by remember { mutableStateOf(false) }
-    var customName by remember { mutableStateOf("") }
-    var customLat by remember { mutableStateOf("-7.7956") }
-    var customLon by remember { mutableStateOf("110.3695") }
-    var customEl by remember { mutableStateOf("113") }
-    var customTz by remember { mutableStateOf(ZoneId.systemDefault().id) }
-    var validationError by remember { mutableStateOf<String?>(null) }
-
-    val filtered = remember(query) { OfflineCityCatalog.search(query) }
-
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.width(580.dp).height(560.dp),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        if (isId) "Pilih Lokasi Offline" else "Select Offline Location",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { showCustom = !showCustom }) {
-                            Text(
-                                if (showCustom) (if (isId) "Cari Kota" else "City Catalog")
-                                else (if (isId) "Koordinat Manual" else "Manual Coordinates"),
-                            )
-                        }
-                        IconButton(onClick = onDismiss) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close dialog")
-                        }
-                    }
-                }
-
-                if (!showCustom) {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                        placeholder = { Text(if (isId) "Cari kota, negara, atau zona waktu..." else "Search 96 cities, country, or timezone...") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    LazyColumn(
-                        modifier = Modifier.weight(1f).fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        items(filtered, key = { it.id }) { city ->
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f),
-                                onClick = { onSelectCity(city) },
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column {
-                                        Text("${city.name}, ${city.country}", fontWeight = FontWeight.SemiBold)
-                                        Text(
-                                            "${UiFormatters.formatCoord(city.latitude, city.longitude)} • ${city.timeZoneId}",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                    Text("${city.elevation.toInt()}m", style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Column(
-                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        OutlinedTextField(
-                            value = customName,
-                            onValueChange = { customName = it; validationError = null },
-                            label = { Text(if (isId) "Nama Kota / Tempat" else "City / Place Name") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedTextField(
-                                value = customLat,
-                                onValueChange = { customLat = it; validationError = null },
-                                label = { Text("Latitude (-90..90)") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                            )
-                            OutlinedTextField(
-                                value = customLon,
-                                onValueChange = { customLon = it; validationError = null },
-                                label = { Text("Longitude (-180..180)") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedTextField(
-                                value = customEl,
-                                onValueChange = { customEl = it },
-                                label = { Text("Elevation (m)") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1f),
-                            )
-                            OutlinedTextField(
-                                value = customTz,
-                                onValueChange = { customTz = it; validationError = null },
-                                label = { Text("IANA Timezone (e.g. Asia/Jakarta)") },
-                                singleLine = true,
-                                modifier = Modifier.weight(1.4f),
-                            )
-                        }
-                        validationError?.let { err ->
-                            Text(err, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Button(onClick = {
-                            val lat = customLat.toDoubleOrNull()
-                            val lon = customLon.toDoubleOrNull()
-                            val el = customEl.toDoubleOrNull() ?: 0.0
-                            when {
-                                customName.isBlank() -> validationError = "Place name is required."
-                                lat == null || lat !in -90.0..90.0 -> validationError = "Enter a valid latitude (-90 to 90)."
-                                lon == null || lon !in -180.0..180.0 -> validationError = "Enter a valid longitude (-180 to 180)."
-                                runCatching { kotlinx.datetime.TimeZone.of(customTz.trim()) }.isFailure -> validationError = "Invalid IANA timezone ID."
-                                else -> onSaveCustom(customName.trim(), lat, lon, el, customTz.trim())
-                            }
-                        }) {
-                            Text(if (isId) "Simpan Koordinat" else "Save Coordinates")
-                        }
-                    }
                 }
             }
         }

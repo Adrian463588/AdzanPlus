@@ -201,4 +201,27 @@ class WindowsAndCrossOsAdaptersTest {
         assertTrue(autostart.setEnabled(false).isSuccess)
         assertFalse(autostart.isEnabled())
     }
+
+    @Test
+    fun windowsLocationParserHandlesSuccessDeniedTimeoutAndUnavailableStates() {
+        val ok = WindowsLocationProvider.parseGeolocationOutput(
+            "ADZAN_GEO:OK|-7.778993|110.373938|111.0|WiFi",
+        )
+        assertTrue(ok is DesktopGeolocationResult.Success)
+        assertEquals(-7.778993, ok.latitude, 0.0001)
+        assertEquals(110.373938, ok.longitude, 0.0001)
+        assertEquals(111.0, ok.accuracyMeters)
+        assertEquals("WiFi", ok.source)
+
+        val denied = WindowsLocationProvider.parseGeolocationOutput("ADZAN_GEO:DENIED")
+        assertTrue(denied is DesktopGeolocationResult.PermissionDenied)
+        assertTrue(denied.guidance.contains("Location"))
+
+        val timeout = WindowsLocationProvider.parseGeolocationOutput("ADZAN_GEO:TIMEOUT")
+        assertTrue(timeout is DesktopGeolocationResult.TimedOut)
+
+        val unavailable = WindowsLocationProvider.parseGeolocationOutput("ADZAN_GEO:UNAVAILABLE|Disabled")
+        assertTrue(unavailable is DesktopGeolocationResult.Unavailable)
+        assertTrue(unavailable.reason.contains("Disabled"))
+    }
 }

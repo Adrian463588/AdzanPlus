@@ -116,6 +116,8 @@ class DesktopPreferencesStore(
     }
     private val lock = Any()
 
+    fun dataDir(): Path = filePath.parent ?: defaultDataDir()
+
     fun load(): DesktopAppPreferences = synchronized(lock) {
         val targetPath = when {
             Files.exists(filePath) -> filePath

@@ -112,7 +112,7 @@ class WindowsToastNotifier(
             Write-Output 'WINRT_TOAST_SHOWN'
         """.trimIndent()
 
-        val result = runPowerShellEncoded(script)
+        val result = WindowsPowerShellRunner.runEncoded(script)
         if (result.isSuccess) {
             return NotificationDispatchResult.Delivered("Windows WinRT Toast ($appId)")
         }
@@ -225,30 +225,138 @@ class WindowsToastNotifier(
 '@
             [AdzanNotifShortcut.Helper]::SetAumid('$psShortcut', '$psAumid')
         """.trimIndent()
-        runPowerShellEncoded(script).getOrThrow()
+        WindowsPowerShellRunner.runEncoded(script).getOrThrow()
     }
 
-    private fun runPowerShellEncoded(script: String): Result<String> = runCatching {
+    companion object {
+        const val APP_ID = "AdzanNotif.Desktop"
+    }
+}
+
+internal object WindowsPowerShellRunner {
+    fun runEncoded(script: String, timeoutSeconds: Long = 20L): Result<String> = runCatching {
         val encoded = Base64.getEncoder().encodeToString(script.toByteArray(Charsets.UTF_16LE))
         val process = ProcessBuilder(
             "powershell.exe",
             "-NoProfile",
             "-NonInteractive",
+            "-WindowStyle",
+            "Hidden",
             "-ExecutionPolicy",
             "Bypass",
             "-EncodedCommand",
             encoded,
         ).redirectErrorStream(true).start()
+        val finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
+        if (!finished) {
+            process.destroyForcibly()
+            throw IllegalStateException("PowerShell command timed out after ${timeoutSeconds}s")
+        }
         val output = process.inputStream.bufferedReader().readText().trim()
-        val exitCode = process.waitFor()
+        val exitCode = process.exitValue()
         if (exitCode != 0) {
             throw IllegalStateException("PowerShell exit=$exitCode: $output")
         }
         output
     }
+}
+
+class WindowsLocationProvider : DesktopLocationProvider {
+    override fun detectCurrentLocation(timeoutSeconds: Long): DesktopGeolocationResult {
+        val waitMs = (timeoutSeconds.coerceIn(3L, 25L) * 1000L).toInt()
+        val script = """
+            ${'$'}ErrorActionPreference = 'Stop'
+            try {
+                Add-Type -AssemblyName System.Runtime.WindowsRuntime
+                ${'$'}asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { ${'$'}_.Name -eq 'AsTask' -and ${'$'}_.GetParameters().Count -eq 1 -and ${'$'}_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+                ${'$'}null = [Windows.Devices.Geolocation.Geolocator, Windows.Devices.Geolocation, ContentType = WindowsRuntime]
+                ${'$'}accType = [Windows.Devices.Geolocation.GeolocationAccessStatus, Windows.Devices.Geolocation, ContentType = WindowsRuntime]
+                ${'$'}reqOp = [Windows.Devices.Geolocation.Geolocator]::RequestAccessAsync()
+                ${'$'}accTask = ${'$'}asTaskGeneric.MakeGenericMethod(${'$'}accType).Invoke(${'$'}null, @(${'$'}reqOp))
+                [void]${'$'}accTask.Wait(4000)
+                ${'$'}acc = ${'$'}accTask.Result.ToString()
+                if (${'$'}acc -eq 'Denied') {
+                    Write-Output 'ADZAN_GEO:DENIED'
+                    exit 0
+                }
+                ${'$'}geo = New-Object Windows.Devices.Geolocation.Geolocator
+                if (${'$'}acc -ne 'Allowed') {
+                    Write-Output ('ADZAN_GEO:UNAVAILABLE|' + ${'$'}acc)
+                    exit 0
+                }
+                ${'$'}posOp = ${'$'}geo.GetGeopositionAsync()
+                ${'$'}posType = [Windows.Devices.Geolocation.Geoposition, Windows.Devices.Geolocation, ContentType = WindowsRuntime]
+                ${'$'}posTask = ${'$'}asTaskGeneric.MakeGenericMethod(${'$'}posType).Invoke(${'$'}null, @(${'$'}posOp))
+                if (${'$'}posTask.Wait($waitMs)) {
+                    ${'$'}c = ${'$'}posTask.Result.Coordinate
+                    ${'$'}lat = [System.Convert]::ToString(${'$'}c.Point.Position.Latitude, [System.Globalization.CultureInfo]::InvariantCulture)
+                    ${'$'}lon = [System.Convert]::ToString(${'$'}c.Point.Position.Longitude, [System.Globalization.CultureInfo]::InvariantCulture)
+                    ${'$'}accM = [System.Convert]::ToString(${'$'}c.Accuracy, [System.Globalization.CultureInfo]::InvariantCulture)
+                    Write-Output ("ADZAN_GEO:OK|{0}|{1}|{2}|{3}" -f ${'$'}lat, ${'$'}lon, ${'$'}accM, ${'$'}c.PositionSource)
+                } else {
+                    if (${'$'}geo.LocationStatus.ToString() -eq 'Disabled') {
+                        Write-Output 'ADZAN_GEO:DENIED'
+                    } else {
+                        Write-Output 'ADZAN_GEO:TIMEOUT'
+                    }
+                }
+            } catch {
+                Write-Output ('ADZAN_GEO:UNAVAILABLE|' + (${'$'}_.Exception.Message -replace '[\r\n]+', ' '))
+            }
+        """.trimIndent()
+
+        val result = WindowsPowerShellRunner.runEncoded(script, timeoutSeconds = timeoutSeconds + 6L)
+        return result.fold(
+            onSuccess = { parseGeolocationOutput(it) },
+            onFailure = { err ->
+                if (err.message?.contains("timed out") == true) {
+                    DesktopGeolocationResult.TimedOut
+                } else {
+                    DesktopGeolocationResult.Unavailable(err.message ?: "Unable to query Windows Location Services.")
+                }
+            },
+        )
+    }
+
+    override fun openOsLocationSettings(): Boolean = runCatching {
+        ProcessBuilder("explorer.exe", "ms-settings:privacy-location").start()
+        true
+    }.getOrDefault(false)
 
     companion object {
-        const val APP_ID = "AdzanNotif.Desktop"
+        private const val DEFAULT_DENIED_GUIDANCE =
+            "Location access is turned off in Windows. Open Settings -> Privacy & security -> Location and enable Location services, or search on the map instead."
+
+        fun parseGeolocationOutput(raw: String): DesktopGeolocationResult {
+            val marker = raw.lineSequence()
+                .map { it.trim() }
+                .firstOrNull { it.startsWith("ADZAN_GEO:") }
+                ?: return DesktopGeolocationResult.Unavailable(
+                    raw.ifBlank { "No response from Windows Location Services." },
+                )
+
+            val payload = marker.removePrefix("ADZAN_GEO:")
+            val parts = payload.split("|")
+            return when (parts.firstOrNull()) {
+                "OK" -> {
+                    val lat = parts.getOrNull(1)?.toDoubleOrNull()
+                    val lon = parts.getOrNull(2)?.toDoubleOrNull()
+                    val acc = parts.getOrNull(3)?.toDoubleOrNull()
+                    val src = parts.getOrNull(4)?.takeIf { it.isNotBlank() } ?: "Windows Location"
+                    if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) {
+                        DesktopGeolocationResult.Success(lat, lon, acc, src)
+                    } else {
+                        DesktopGeolocationResult.Unavailable("Received invalid coordinates from Windows Location.")
+                    }
+                }
+                "DENIED" -> DesktopGeolocationResult.PermissionDenied(DEFAULT_DENIED_GUIDANCE)
+                "TIMEOUT" -> DesktopGeolocationResult.TimedOut
+                "UNAVAILABLE" -> DesktopGeolocationResult.Unavailable(
+                    parts.drop(1).joinToString("|").ifBlank { "Windows location sensor unavailable." },
+                )
+                else -> DesktopGeolocationResult.Unavailable("Unexpected location response: $payload")
+            }
+        }
     }
 }
 

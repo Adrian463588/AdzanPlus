@@ -50,12 +50,38 @@ interface DesktopSystemEventMonitor {
     fun stop()
 }
 
+sealed interface DesktopGeolocationResult {
+    data class Success(
+        val latitude: Double,
+        val longitude: Double,
+        val accuracyMeters: Double?,
+        val source: String,
+    ) : DesktopGeolocationResult
+
+    data class PermissionDenied(val guidance: String) : DesktopGeolocationResult
+    data object TimedOut : DesktopGeolocationResult
+    data class Unavailable(val reason: String) : DesktopGeolocationResult
+}
+
+interface DesktopLocationProvider {
+    fun detectCurrentLocation(timeoutSeconds: Long = 12L): DesktopGeolocationResult
+    fun openOsLocationSettings(): Boolean = false
+}
+
+class UnsupportedLocationProvider(
+    private val reason: String = "OS location services unavailable; pick on map or select an offline city.",
+) : DesktopLocationProvider {
+    override fun detectCurrentLocation(timeoutSeconds: Long): DesktopGeolocationResult =
+        DesktopGeolocationResult.Unavailable(reason)
+}
+
 data class DesktopPlatformBundle(
     val os: DesktopOs,
     val notifier: DesktopNotifier,
     val audioPlayer: DesktopAudioPlayer,
     val autostart: DesktopAutostart,
     val systemMonitor: DesktopSystemEventMonitor,
+    val locationProvider: DesktopLocationProvider = UnsupportedLocationProvider(),
 )
 
 object DesktopPlatformFactory {
@@ -72,6 +98,7 @@ object DesktopPlatformFactory {
                 audioPlayer = jvmAudio,
                 autostart = WindowsAutostart(),
                 systemMonitor = WindowsSystemEventMonitor(),
+                locationProvider = WindowsLocationProvider(),
             )
             DesktopOs.MACOS -> DesktopPlatformBundle(
                 os = os,
@@ -79,6 +106,7 @@ object DesktopPlatformFactory {
                 audioPlayer = MacOsAudioPlayer(jvmAudio),
                 autostart = MacOsAutostart(),
                 systemMonitor = PollingClockJumpMonitor(),
+                locationProvider = UnsupportedLocationProvider("Native GPS auto-detect is currently enabled on Windows. Pick a point on the map or choose an offline city."),
             )
             DesktopOs.LINUX -> DesktopPlatformBundle(
                 os = os,
@@ -86,6 +114,7 @@ object DesktopPlatformFactory {
                 audioPlayer = LinuxAudioPlayer(jvmAudio),
                 autostart = LinuxAutostart(),
                 systemMonitor = LinuxSystemEventMonitor(),
+                locationProvider = UnsupportedLocationProvider("Native GPS auto-detect is currently enabled on Windows. Pick a point on the map or choose an offline city."),
             )
         }
     }

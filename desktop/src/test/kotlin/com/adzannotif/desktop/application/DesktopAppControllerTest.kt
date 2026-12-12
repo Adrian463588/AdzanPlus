@@ -191,6 +191,71 @@ class DesktopAppControllerTest {
         assertTrue(controller.uiState.value.isMainWindowVisible)
         assertEquals(nonce0 + 2L, controller.uiState.value.windowFocusRequestNonce)
 
+        // Saving a precise map/GPS location recalculates schedules, Qibla, observatory, reconciles scheduler, syncs tray, and persists for offline startup
+        val jakarta = OfflineCityCatalog.allCities.first { it.id == "id_jakarta" }
+        controller.selectLocation(jakarta)
+        val jakartaDhuhr = controller.uiState.value.todaySchedule!!.dhuhr
+        val jakartaQibla = controller.uiState.value.qibla!!.direction
+
+        val trayUpdates = mutableListOf<String>()
+        val syncedController = DesktopAppController(
+            store = store,
+            platform = DesktopPlatformBundle(
+                os = DesktopOs.WINDOWS,
+                notifier = notifier,
+                audioPlayer = audio,
+                autostart = autostart,
+                systemMonitor = monitor,
+                locationProvider = object : com.adzannotif.desktop.platform.DesktopLocationProvider {
+                    override fun detectCurrentLocation(timeoutSeconds: Long): com.adzannotif.desktop.platform.DesktopGeolocationResult =
+                        com.adzannotif.desktop.platform.DesktopGeolocationResult.Success(-7.7785, 110.3765, 25.0, "WiFi")
+                },
+            ),
+            clock = fixedClock,
+            onStateSyncedToTray = { s ->
+                s.preferences.userSettings.selectedLocation?.let { trayUpdates.add(it.name) }
+            },
+        )
+        syncedController.start()
+        val gpsResult = syncedController.detectCurrentLocation()
+        assertTrue(gpsResult is com.adzannotif.desktop.platform.DesktopGeolocationResult.Success)
+        syncedController.saveMapLocation(
+            name = "Terban, Gondokusuman, Yogyakarta",
+            country = "Indonesia",
+            latitude = -7.7785,
+            longitude = 110.3765,
+            elevation = 113.0,
+            timeZoneId = "Asia/Jakarta",
+            isAutoDetected = true,
+        )
+
+        val terbanState = syncedController.uiState.value
+        assertEquals("Terban, Gondokusuman, Yogyakarta", terbanState.preferences.userSettings.selectedLocation?.name)
+        assertTrue(terbanState.preferences.userSettings.selectedLocation?.isAutoDetected == true)
+        assertNotEquals(jakartaDhuhr, terbanState.todaySchedule!!.dhuhr)
+        assertNotEquals(jakartaQibla, terbanState.qibla!!.direction)
+        assertTrue(terbanState.schedulerSnapshot.upcomingEvents.isNotEmpty())
+        assertTrue("Terban, Gondokusuman, Yogyakarta" in trayUpdates)
+
+        // Reloading controller offline preserves exact coordinates and schedules without network access
+        val offlineReloaded = DesktopAppController(
+            store = store,
+            platform = DesktopPlatformBundle(
+                os = DesktopOs.WINDOWS,
+                notifier = notifier,
+                audioPlayer = audio,
+                autostart = autostart,
+                systemMonitor = monitor,
+            ),
+            clock = fixedClock,
+        )
+        offlineReloaded.start()
+        assertEquals(-7.7785, offlineReloaded.uiState.value.preferences.userSettings.selectedLocation!!.latitude, 0.0001)
+        assertEquals("Terban, Gondokusuman, Yogyakarta", offlineReloaded.uiState.value.preferences.userSettings.selectedLocation!!.name)
+        assertNotNull(offlineReloaded.uiState.value.todaySchedule)
+
+        syncedController.shutdown()
+        offlineReloaded.shutdown()
         controller.shutdown()
     }
 }

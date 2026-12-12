@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
@@ -179,11 +180,17 @@ fun DesktopMainShell(
         }
 
         if (state.isLocationDialogOpen) {
-            OfflineLocationDialog(
+            LocationPickerDialog(
+                currentLocation = state.preferences.userSettings.selectedLocation,
                 language = lang,
+                themeMode = state.preferences.userSettings.themeMode,
+                geocoder = controller.geocoder,
+                tileRepository = controller.tileRepository,
+                onDetectGps = controller::detectCurrentLocation,
+                onOpenOsLocationSettings = controller::openOsLocationSettings,
                 onDismiss = { controller.openLocationDialog(false) },
                 onSelectCity = controller::selectLocation,
-                onSaveCustom = controller::saveCustomCoordinates,
+                onSaveMapLocation = controller::saveMapLocation,
             )
         }
 
@@ -239,7 +246,7 @@ private fun DesktopTopMenuBar(
                     )
                     HorizontalDivider()
                     DropdownMenuItem(
-                        text = { Text(if (isId) "Pilih Kota / Koordinat..." else "Choose City / Coordinates...") },
+                        text = { Text(if (isId) "Pilih Peta / Lokasi..." else "Choose Location / Map...") },
                         onClick = { openMenu = null; controller.openLocationDialog(true) },
                     )
                     DropdownMenuItem(
@@ -610,6 +617,9 @@ private fun DesktopUtilityHeader(
                             text = state.preferences.userSettings.selectedLocation?.name
                                 ?: (if (isId) "Pilih Lokasi" else "Select Location"),
                             style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 260.dp),
                         )
                     }
                 }
@@ -829,21 +839,21 @@ private fun NoLocationSelectedEmptyState(
     Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         DesktopSurfaceCard(modifier = Modifier.width(520.dp)) {
             Text(
-                if (isId) "Pilih Kota atau Koordinat" else "Choose a City or Enter Coordinates",
+                if (isId) "Pilih Lokasi Anda" else "Choose Your Location",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
                 if (isId)
-                    "Jadwal sholat, arah kiblat, dan peta langit dihitung langsung di perangkat Anda tanpa koneksi internet."
+                    "Pilih titik di peta, gunakan lokasi Windows, atau pilih dari 98 kota offline. Seluruh jadwal sholat, kiblat, dan astronomi dihitung lokal di perangkat Anda."
                 else
-                    "Prayer times, Qibla bearing, and sky charts run offline on your machine.",
+                    "Pick your neighborhood on the map, use Windows location, or choose from 98 offline cities. Prayer times, Qibla, and sky charts run locally on your machine.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(onClick = onChooseLocation) {
-                    Text(if (isId) "Pilih dari 96 Kota" else "Browse 96 Offline Cities")
+                    Text(if (isId) "Buka Peta & Pilih Lokasi" else "Open Map & Location Picker")
                 }
                 OutlinedButton(onClick = onOpenSettings) {
                     Text(if (isId) "Buka Pengaturan" else "Open Settings")

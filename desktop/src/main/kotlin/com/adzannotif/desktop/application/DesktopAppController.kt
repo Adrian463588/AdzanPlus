@@ -11,7 +11,10 @@ import com.adzannotif.core.prayer.Qibla
 import com.adzannotif.desktop.data.BoundsSanitizer
 import com.adzannotif.desktop.data.DesktopAppPreferences
 import com.adzannotif.desktop.data.DesktopPreferencesStore
+import com.adzannotif.desktop.data.NominatimGeocoder
+import com.adzannotif.desktop.data.OsmTileRepository
 import com.adzannotif.desktop.data.WidgetGeometry
+import com.adzannotif.desktop.platform.DesktopGeolocationResult
 import com.adzannotif.desktop.platform.DesktopPlatformBundle
 import com.adzannotif.desktop.platform.NotificationDispatchResult
 import com.adzannotif.shared.domain.AppLanguage
@@ -119,6 +122,14 @@ class DesktopAppController(
         },
     )
     val astronomyCalculator = AstronomyCalculator(astronomyEngine)
+    val geocoder = NominatimGeocoder()
+    val tileRepository = OsmTileRepository(store.dataDir().resolve("tile-cache"))
+
+    fun detectCurrentLocation(): DesktopGeolocationResult =
+        platform.locationProvider.detectCurrentLocation()
+
+    fun openOsLocationSettings(): Boolean =
+        platform.locationProvider.openOsLocationSettings()
 
     val scheduler = DiscreteAlertScheduler(
         store = store,
@@ -246,6 +257,26 @@ class DesktopAppController(
         elevation: Double,
         timeZoneId: String,
     ) {
+        saveMapLocation(
+            name = name,
+            country = "Custom Coordinates",
+            latitude = latitude,
+            longitude = longitude,
+            elevation = elevation,
+            timeZoneId = timeZoneId,
+            isAutoDetected = false,
+        )
+    }
+
+    fun saveMapLocation(
+        name: String,
+        country: String,
+        latitude: Double,
+        longitude: Double,
+        elevation: Double,
+        timeZoneId: String,
+        isAutoDetected: Boolean,
+    ) {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) {
             _uiState.value = _uiState.value.copy(statusNotice = "Location name is required.")
@@ -259,16 +290,30 @@ class DesktopAppController(
             _uiState.value = _uiState.value.copy(statusNotice = "Invalid timezone ID: $timeZoneId")
             return
         }
+        val slug = trimmed.lowercase().replace(Regex("[^a-z0-9]+"), "_").trim('_').take(32).ifEmpty { "pin" }
+        val latKey = (latitude * 1000.0).toInt()
+        val lonKey = (longitude * 1000.0).toInt()
         val loc = SharedLocationInfo(
-            id = "custom_${trimmed.lowercase().replace(' ', '_')}_${latitude.toInt()}",
+            id = "map_${slug}_${latKey}_$lonKey",
             name = trimmed,
-            country = "Custom Coordinates",
+            country = country.trim().ifEmpty { "Custom Coordinates" },
             latitude = latitude,
             longitude = longitude,
             elevation = elevation,
             timeZoneId = validTz,
+            isAutoDetected = isAutoDetected,
         )
-        selectLocation(loc)
+        mutatePreferences(bumpRevision = true, reconcileReason = "location-selected") { prefs ->
+            val updatedSaved = (listOf(loc) + prefs.savedLocations.filterNot { it.id == loc.id }).take(12)
+            prefs.copy(
+                userSettings = prefs.userSettings.copy(
+                    selectedLocation = loc,
+                    useAutoLocation = isAutoDetected,
+                ),
+                savedLocations = updatedSaved,
+            )
+        }
+        _uiState.value = _uiState.value.copy(isLocationDialogOpen = false)
     }
 
     fun setCalculationMethod(method: CalculationMethod) {

@@ -49,6 +49,9 @@ fun main(args: Array<String>) {
         val stateDir = DesktopVerificationRunner.parseArgValue(args, "--state-dir=")?.let { Paths.get(it) }
         exitProcess(DesktopVerificationRunner.runLiveNotificationVerification(stateDir))
     }
+    if (args.any { it == "--verify-location-online" }) {
+        exitProcess(DesktopVerificationRunner.runOnlineLocationVerification())
+    }
     DesktopVerificationRunner.parseArgValue(args, "--render-screenshots=")?.let { raw ->
         val outDir = if (raw.isBlank()) DesktopVerificationRunner.defaultShotPath() else Paths.get(raw)
         exitProcess(DesktopVerificationRunner.renderAllScreenshots(outDir))
@@ -157,7 +160,7 @@ fun main(args: Array<String>) {
         ) {
             MenuBar {
                 Menu("File") {
-                    Item("Choose City / Coordinates...", onClick = { controller.openLocationDialog(true) })
+                    Item("Choose Location / Map...", onClick = { controller.openLocationDialog(true) })
                     Item("Settings", onClick = { controller.selectTab(DesktopTab.SETTINGS) })
                     Separator()
                     if (trayHost.isActive) {

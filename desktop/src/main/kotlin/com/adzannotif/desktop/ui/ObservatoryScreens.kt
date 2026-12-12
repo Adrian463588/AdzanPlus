@@ -93,7 +93,7 @@ fun ObservatoryScreen(
                 )
                 state.preferences.userSettings.selectedLocation?.let { loc ->
                     Text(
-                        text = "${loc.name} • ${UiFormatters.formatCoord(loc.latitude, loc.longitude)} • Offline",
+                        text = "${loc.name} • ${UiFormatters.formatCoord(loc.latitude, loc.longitude)} • ${if (isId) "Kalkulasi Lokal" else "Local Engine"}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = DesktopColors.AstroMuted,
                     )
