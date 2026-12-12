@@ -4,6 +4,22 @@ All notable changes to AdzanPlus / AdzanNotif are documented in this file.
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [2.3.2] - 2026-12-12
+
+### Fixed
+- **Windows Start Menu Icon & Missing `.cfg` Launch Error**:
+  - Updated `WindowsToastNotifier` and added `WindowsShortcutPolicy` (`desktop/platform/WindowsPlatformAdapters.kt`) so Windows Start Menu registration extracts `app_icon.ico`, sets explicit `WorkingDirectory` and `.ico` `IconLocation`, deletes duplicate legacy top-level `Programs\AdzanNotif Desktop.lnk` entries, preserves the NSIS-installed Start Menu shortcut (`Programs\AdzanNotif\AdzanNotif Desktop.lnk`) during Gradle/build-tree verification runs, and broadcasts `SHChangeNotify(SHCNE_ASSOCCHANGED)` so Windows refreshes shortcut icons immediately.
+  - Updated NSIS installer (`desktop/packaging/windows/installer.nsi`) to close any background `AdzanNotif Desktop.exe` tray process before replacing `app/` and `runtime/`, guard `.onInit` against stale `InstallDir` registry paths inside `\build\compose\` or the repository root, install `AdzanNotif Desktop.ico` explicitly into `$INSTDIR`, bind Desktop/Start Menu shortcuts and `DisplayIcon` to `$INSTDIR\AdzanNotif Desktop.ico`, and notify Explorer via `SHChangeNotify`.
+
+### Changed
+- **Release & Version Alignment**: Synchronized version `2.3.2` across `app/build.gradle.kts` (`versionCode = 8`), `desktop/build.gradle.kts`, `desktop/packaging/windows/installer.nsi`, `LocationGeocodingService.USER_AGENT`, and `README.md`.
+
+### Windows Release Verification Checksums (SHA-256)
+- `AdzanNotif-Desktop-2.3.2-setup.exe`: `9DF9257AA5BF7DE721E16975B2FC7D3AB8BC6E67DCD134457054FF752A786618`
+- `AdzanNotif-Desktop-2.3.2-win64-portable.zip`: `EB67B381FE1ABD720EC6792C931F530C3B918A31D2CA5BA62A403BAF4D792339`
+- `AdzanNotif Desktop.exe` (launcher): `FCFB7E3F18D45EC4CBE479D2FFB9EFE0AC2B66A88086A17634A798837F259D1A`
+- `AdzanNotif Desktop-2.3.2.msi`: `74B0896F674BA49F62F39C2D3EBC372A679CE97FDE74A04BC2B7B797F2F62F58`
+
 ## [2.3.1] - 2026-12-12
 
 ### Added
