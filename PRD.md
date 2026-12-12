@@ -179,3 +179,28 @@ NIGHT → ASTRONOMICAL_TWILIGHT → NAUTICAL_TWILIGHT → BLUE_HOUR → CIVIL_TW
 - No mandatory internet for any feature. GPS location optional (fallback to saved city or manual coordinates).
 - Daily WorkManager job caches next 7 days of celestial events and refreshes widget data.
 - When network is available (optional future): nothing changes — no online celestial data fetching is planned.
+
+---
+
+## 7. Sprint 3 — Cross-Platform Desktop Application (Windows → macOS → Ubuntu)
+
+### 7.1. Delivery Priority & Platform Parity
+1. **Phase 1 (Primary)**: Windows 10/11 Desktop (`:desktop` Compose Multiplatform + WinRT/Win32 platform integration).
+2. **Phase 2 (Secondary)**: macOS Desktop (`MacOsPlatformAdapter`, `.dmg` packaging).
+3. **Phase 3 (Tertiary)**: Ubuntu Linux Desktop (`LinuxPlatformAdapter`, `.deb` packaging).
+
+### 7.2. Desktop Core Requirements
+- **100% Offline-First**: Zero external prayer/astronomy APIs, zero telemetry, zero mandatory internet permission. Reuses `:core-prayer`, `:core-astronomy`, and `:shared` directly.
+- **Offline Location Resolution**: Embedded offline city catalog (Indonesian & international cities) + manual latitude/longitude/elevation/timezone entry + saved locations.
+- **Desktop Menu & Adaptive Navigation**: Clean top menu bar / window controls + left navigation rail (`Today`, `Schedule`, `Qibla`, `Observatory`, `Hijri Calendar`, `Settings`) with keyboard shortcuts (`Ctrl+1..6`, `Ctrl+,`, `Esc`).
+- **Primary Feature — Adhan & Pre-Adhan Reminders**:
+  - All calculation methods (Kemenag RI default +2m ihtiyath, MWL, Umm Al-Qura, Egyptian, Karachi, MUIS, Gulf, Kuwait, Qatar, Tehran, ISNA), Madhab (Shafi'i/Hanafi), High-Latitude rules, and per-prayer minute calibration.
+  - Real OS-native desktop notifications (`Pre-Adhan` heads-up e.g. *"10 minutes until Fajr"*, exact `Adhan` alerts, and `Celestial` alerts) with local Adhan audio playback (`Makkah`, `Madinah`, `Al-Aqsa`, `Egypt`, `Kuwait`, `Fajr Special`, or custom file) plus Stop and Snooze (10 min) controls.
+  - Discrete scheduling (no per-second background polling loop), sleep/resume and clock/timezone change reconciliation, opt-in launch at login, and safe missed-event handling (suppress stale Adhan audio after long sleep while recording diagnostic history).
+- **Floating Desktop Widgets & System Tray**:
+  - Persistent, frameless, draggable, repositionable floating widgets (`Prayer Widget` compact & detailed, `Moon Widget`, `Sun Widget`) with multi-monitor bounds recovery, geometry persistence, always-on-top toggle, and close/hide without disabling alerts.
+  - System tray / menu bar icon with live next-prayer tooltip, quick toggles for main window & widgets, Stop Adhan, Pause/Resume alerts, Send Test Notification, and Quit.
+- **Secondary Feature — Complete Observatory Astronomy Suite**:
+  - Full parity with Sprint 2: Astronomy Dashboard, Sun Detail (24h solar arc + time scrubber + Golden/Blue Hour), Moon Detail (Canvas Moon phase + 30-day cycle + apogee/perigee), Interactive 2D Polar Star Map (~500 Hipparcos stars + 40 constellations + zoom/pan/click/sky-time slider), Dual Hijri/Gregorian Calendar with side-panel day detail, Celestial Event notifications, and Moon/Sun desktop widgets.
+- **Natural Copywriting (Humanizer Standard)**: Clear, calm, concise UI wording in English and Indonesian with zero AI-isms or filler slogans.
+

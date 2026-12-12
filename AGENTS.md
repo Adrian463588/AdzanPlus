@@ -110,5 +110,16 @@ graph TD
     ├── depends on :core-prayer
     ├── depends on :core-astronomy
     └── Android layer: Hilt, Room, DataStore, Compose, Glance, AlarmManager, WorkManager, Media3
+
+:shared (KMP — Kotlin Multiplatform + Compose Multiplatform)
+    ├── depends on :core-prayer, :core-astronomy
+    └── Shared offline city DB, domain models, prayer/astronomy calculators, discrete event planner
+
+:desktop (Compose Multiplatform Desktop — Windows -> macOS -> Ubuntu)
+    ├── depends on :core-prayer, :core-astronomy, :shared
+    ├── platform/windows: WinRT Toast, Win32 power/time hooks, Tray, Startup, MP3 Audio
+    ├── platform/macos: UserNotifications, afplay, LaunchAgent, .dmg packaging
+    └── platform/linux: notify-send/D-Bus, paplay/JVM audio, XDG autostart, .deb packaging
 ```
+
 

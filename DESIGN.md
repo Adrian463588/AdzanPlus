@@ -177,3 +177,30 @@
 - Row 1: Sun/phase icon (24dp) + solar phase badge (Label Medium pill).
 - Row 2: Next event label + time (Body Large).
 - Row 3: Countdown Chronometer (Display Small, `astronomy_golden_hour`).
+
+---
+
+## 7. Sprint 3 — Desktop UI/UX & FigCraft Specification
+
+### 7.1. Desktop Spatial Hierarchy & Menu Architecture
+- **Window Shell (`min 960×640`, default `1240×800`)**:
+  - **Left Navigation Rail (`220px` expanded / `76px` compact)** with clear menu sections:
+    - Primary: `Today`, `Schedule`, `Qibla`
+    - Observatory: `Astronomy`, `Hijri Calendar` (opens Observatory workspace with dark Night Sky palette and sub-tabs `Overview`, `Sun & Light`, `Moon & Orbit`, `Star Map`, `Hijri Calendar`)
+    - System: `Settings` + live status footer (Location chip, Offline badge, Alert status)
+  - **Top Utility Bar (`56px`)**: Current route title, active location & timezone pill (click opens offline city/coordinate dialog), Theme switcher (`System` / `Light` / `Dark`), Language toggle (`EN` / `ID`), and floating widget quick-toggle buttons (`Prayer`, `Moon`, `Sun`).
+  - **Keyboard Accessibility**: Full tab-order traversal, visible 2dp focus rings, `Ctrl+1..6` section switching, `Ctrl+,` settings, `Space` stop playing Adhan, `Esc` dismiss modal/dialog.
+
+### 7.2. Desktop Floating Widgets (`design/adzanotif-desktop.figcraft`)
+- **Prayer Widget (Compact `320×140` / Detailed `340×420`)**:
+  - Clean emerald/obsidian header with next prayer name, target time, live countdown (ticks only while visible), and mode toggle (`Compact` / `Full`).
+  - Detailed list shows all 8 daily prayers (`Imsak` through `Isha`) cleanly spaced with zero dead vertical space, Hijri date footer, drag handle, pin/always-on-top toggle, and active `Stop Adhan` action bar when audio is playing.
+- **Moon Widget (`260×160`)**: Night Sky surface `#111D30`, Canvas-drawn Moon phase orb, phase name, illumination %, age, and next moonrise time + countdown.
+- **Sun Widget (`260×160`)**: Night Sky surface `#111D30`, live solar phase pill, Golden Hour & Blue Hour times, and next solar event countdown.
+
+### 7.3. FigCraft Design Source
+- Editable source: `design/adzanotif-desktop.figcraft`
+- Design tokens: `design/tokens.json`
+- UI spec: `design/specs/desktop-windows-ui.md`
+- Rendered QA exports: `design/exports/*.png`
+

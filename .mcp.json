@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "figcraft": {
+      "command": "D:\\ArtCraft\\FigCraft\\figcraft-cli.exe",
+      "args": [
+        "mcp",
+        "--automation-read-root",
+        "D:\\SEMESTER12\\ProjectKode\\AdzanNotif\\design",
+        "--automation-write-root",
+        "D:\\SEMESTER12\\ProjectKode\\AdzanNotif\\design"
+      ]
+    }
+  }
+}
