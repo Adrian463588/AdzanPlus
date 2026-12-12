@@ -5,15 +5,15 @@
 <h1 align="center">AdzanPlus</h1>
 
 <p align="center">
-  <strong>Offline-first Islamic prayer times, adhan alarms, Qibla compass, and celestial astronomy suite for Android &amp; KMP.</strong>
+  <strong>Prayer times, adhan alarms, Qibla compass, celestial astronomy, and an interactive OSM map &amp; GPS picker for Android, Windows Desktop, and KMP.</strong>
 </p>
 
 <p align="center">
   <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.1+-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1+" /></a>
-  <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Jetpack Compose Material 3" /></a>
+  <a href="https://www.jetbrains.com/lp/compose-multiplatform/"><img src="https://img.shields.io/badge/Compose%20Multiplatform-Desktop%20%2B%20Android-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="Compose Multiplatform Desktop and Android" /></a>
   <a href="https://developer.android.com/topic/architecture"><img src="https://img.shields.io/badge/Architecture-Clean%20%2B%20KMP-00C853?style=for-the-badge" alt="Clean Architecture + KMP" /></a>
   <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-API%2024%20to%2035-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android API 24-35" /></a>
-  <a href="https://github.com/Adrian463588/AdzanPlus/releases"><img src="https://img.shields.io/badge/Release-v2.2.1-00C853?style=for-the-badge&logo=android&logoColor=white" alt="Release v2.2.1" /></a>
+  <a href="https://github.com/Adrian463588/AdzanPlus/releases"><img src="https://img.shields.io/badge/Release-v2.3.0-00C853?style=for-the-badge&logo=windows&logoColor=white" alt="Release v2.3.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
@@ -42,13 +42,12 @@ Because all astronomical math lives in pure Kotlin Multiplatform modules (`:core
 
 ## Download
 
-- **Latest Release (`v2.2.1`, `versionCode 5`)**: [GitHub Releases](https://github.com/Adrian463588/AdzanPlus/releases)
+- **Latest Release (`v2.3.0`, Android `versionCode 6`)**: [GitHub Releases](https://github.com/Adrian463588/AdzanPlus/releases) • [Changelog](CHANGELOG.md)
 
-What is included in `v2.2.1`:
-- **Offline City Picker on Location Errors**: Pick a city from the built-in offline directory directly from the Home screen if GPS is unavailable or denied.
-- **Dhuha Calculation & Independent Reminders**: Real solar-elevation Dhuha time (`+4.5°`) with decoupled Fajr and Dhuha pre-reminder schedules.
-- **Quick Alarm Dismissal**: Double-press the hardware power button (or press volume keys) to stop active adhan audio and vibration.
-- **On-Device Hardening**: Local integrity verification, encrypted vault helpers, and R8 minification.
+What is new in `v2.3.0`:
+- **AdzanNotif Desktop (Windows)**: Native Compose Multiplatform application (`AdzanNotif Desktop.exe`, `AdzanNotif Desktop-2.3.0-setup.exe` NSIS installer, and `.msi`) with a native desktop menu bar, system tray integration, Windows WinRT Toast notifications, bundled MP3 Adhan playback, and floating always-on-top Prayer, Moon, and Sun desktop widgets.
+- **Interactive OpenStreetMap Location & Windows GPS Picker**: Online-first neighborhood search and reverse-geocoding via Nominatim (for example, `Terban, Gondokusuman, Kota Yogyakarta`), pan/zoom/draggable map pin with Light and Dark map rendering, one-click `Use My Location` powered by Windows Location Services (`Geolocator`), disk-cached map tiles, and offline fallback across 98 embedded cities or manual coordinates.
+- **Windows Launch, Single-Instance & Multi-Res Icon Fixes**: Software Skiko rendering avoids hybrid-GPU Direct3D startup stalls, relaunching the `.exe` restores an active or minimized tray window to the foreground, and a 6-resolution `.ico` (`16×16` through `256×256`) styles the `.exe`, taskbar, tray, and NSIS setup bundle.
 
 ---
 
@@ -82,11 +81,34 @@ What is included in `v2.2.1`:
 - **Astronomy Suite Widget**: Combines current solar phase, Golden/Blue Hour windows, Moon phase, illumination percentage, and Moonrise/Moonset times.
 - **1-Tap Widget Pinning**: Pin either widget directly from **Settings → Home Screen Widgets**.
 
+### 5. Windows Desktop Experience (`:desktop`)
+- **Desktop Menu & Keyboard Navigation**: Top menu strip (`Prayer`, `Observatory`, `Widgets`, `Audio`, `Help`), native window `MenuBar`, left navigation rail (`Today` through `Settings`), and keyboard shortcuts (`Ctrl+1..6`, `Ctrl+,`, `Ctrl+W`, `Ctrl+Q`, `Esc`).
+- **Online-First Map & GPS Location Picker**: Slippy OpenStreetMap tiles with local disk cache, debounced Nominatim neighborhood search and reverse-geocoding, WinRT `Windows.Devices.Geolocation.Geolocator` detection, plus instant fallback to 98 offline cities or manual coordinates.
+- **Native Windows Alerts, Audio & Floating Widgets**: WinRT Toast notifications (`WindowsToastNotifier`) across power resume and clock changes, bundled Adhan MP3 playback (`JLayer`), System Tray controls, and draggable transparent Prayer, Moon Phase, and Solar Tracker widgets.
+
 ---
 
 ## Screenshots
 
-### Prayer, Schedule, Qibla & Reminders
+### Windows Desktop (`v2.3.0`)
+
+| Today Dashboard & Navigation Menu (Light) | Today Dashboard (Dark) |
+|:---:|:---:|
+| <img src="./docs/screenshots/desktop/windows_today_light.png" width="440" alt="AdzanNotif Windows Desktop Today dashboard showing top menu bar, left navigation rail, next prayer countdown, Qibla, observatory summary, and widget toggles" /> | <img src="./docs/screenshots/desktop/windows_today_dark.png" width="440" alt="AdzanNotif Windows Desktop Today dashboard in Dark theme with full navigation menu" /> |
+
+| Interactive OSM Map & GPS Picker (Light) | Interactive OSM Map & GPS Picker (Dark) |
+|:---:|:---:|
+| <img src="./docs/screenshots/desktop/windows_map_picker_light.png" width="440" alt="Interactive OpenStreetMap Location Picker showing Terban, Gondokusuman, Yogyakarta search, Use My Location GPS button, and draggable emerald pin" /> | <img src="./docs/screenshots/desktop/windows_map_picker_dark.png" width="440" alt="Interactive OpenStreetMap Location Picker in Dark theme using hue-rotated dark map rendering" /> |
+
+| Sky Observatory & 24h Twilight Band | 2D Polar Star Map & Constellations |
+|:---:|:---:|
+| <img src="./docs/screenshots/desktop/windows_observatory_overview.png" width="440" alt="Windows Desktop Sky Observatory overview displaying Golden Hour badge, 24-hour daylight and twilight band, and Sun/Moon cards" /> | <img src="./docs/screenshots/desktop/windows_observatory_starmap.png" width="440" alt="Windows Desktop 2D Polar Star Map displaying 275 visible stars, 40 constellations, and sky time simulation controls" /> |
+
+| Desktop Qibla Bearing | Floating Prayer Schedule Widget |
+|:---:|:---:|
+| <img src="./docs/screenshots/desktop/windows_qibla.png" width="440" alt="Windows Desktop Qibla Bearing screen relative to True North with great-circle distance to Makkah" /> | <img src="./docs/screenshots/desktop/windows_widget_prayer.png" width="240" alt="Floating always-on-top Windows desktop Prayer Schedule Widget with live Maghrib countdown" /> |
+
+### Android: Prayer, Schedule, Qibla & Reminders
 
 | Home & Dhuha | Monthly Schedule | Qibla Compass | Notifications & Reminders |
 |:---:|:---:|:---:|:---:|
@@ -140,7 +162,8 @@ AdzanPlus separates pure astronomical calculations from Android platform service
 
 ### Prerequisites
 - **Android Studio**: Ladybug (`2024.2.1`) or newer
-- **JDK**: 17 or 21
+- **JDK**: 21 (for Compose Multiplatform Desktop / `jpackage` Windows packaging) or 17
+- **NSIS (`makensis.exe`)**: Optional on Windows for building the setup `.exe` (`packageNsis` auto-detects `NSIS\makensis.exe`)
 - **Android SDK**: Min SDK `24` (Android 7.0), Compile/Target SDK `35` (Android 15)
 
 ### Clone & Open
@@ -164,12 +187,16 @@ Open the folder in Android Studio and let Gradle sync, or use the command line b
 # Run desktop tests (Windows / macOS / Linux adapters & controllers)
 ./gradlew :desktop:test
 
-# Launch desktop app or run Windows live notification & screenshot verification
+# Launch desktop app or run Windows live alert, online map/GPS, and screenshot checks
 ./gradlew :desktop:run
 ./gradlew :desktop:run --args="--verify-live"
+./gradlew :desktop:run --args="--verify-location-online"
+./gradlew :desktop:run --args="--render-screenshots=desktop/build/verification/screenshots"
 
-# Build desktop distributions (run on target host OS)
-./gradlew :desktop:createDistributable :desktop:packageMsi   # Windows
+# Build Windows standalone .exe, .msi, and NSIS setup .exe bundle
+./gradlew :desktop:createDistributable :desktop:packageMsi :desktop:packageNsis
+
+# Other desktop OS targets (run on target host OS)
 ./gradlew :desktop:packageDmg                                # macOS
 ./gradlew :desktop:packageDeb                                # Ubuntu / Debian Linux
 
@@ -190,7 +217,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Privacy & Security
 
-- **Zero Mandatory Internet Permission**: `AndroidManifest.xml` requests no `INTERNET` permission. Prayer schedules, Qibla bearings, star maps, and Hijri dates are calculated locally on your device.
+- **Zero Mandatory Prayer APIs (On-Device Calculations)**: On Android, `AndroidManifest.xml` requests no `INTERNET` permission. Prayer schedules, Qibla bearings, star maps, and Hijri dates are calculated locally on your device on both Android and Desktop. On Desktop (`:desktop`), network calls go only to OpenStreetMap (`tile.openstreetmap.org`) and Nominatim (`nominatim.openstreetmap.org`) when actively using the interactive map or address search, and Windows GPS coordinates are read locally from `Windows.Devices.Geolocation.Geolocator` only when you click **Use My Location**.
 - **Hardware-Backed Vault & String Masking**: Includes Android Keystore AES-256-GCM encryption (`KeystoreHelper`, `SecureStorageManager`) and XOR string masking (`StringObfuscator`) for sensitive security indicators.
 - **Offline Runtime Integrity Checks**: `AppSecurityVerifier` checks APK signature pinning, debugger/tracer attachment, root binaries, and local `/proc/net/tcp` instrumentation listeners without touching the network.
 - **Release Optimization**: R8 minification, resource shrinking, disabled backup (`android:allowBackup="false"`), and cleartext traffic blocking (`android:usesCleartextTraffic="false"`).
