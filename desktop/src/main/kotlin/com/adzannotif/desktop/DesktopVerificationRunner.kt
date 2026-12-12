@@ -183,9 +183,9 @@ object DesktopVerificationRunner {
                     controller.geocoder.reverse(gpsResult.latitude, gpsResult.longitude, AppLanguage.INDONESIAN)
                 }
                 val gpsLabel = (revGps as? GeocodeOutcome.Success)?.value?.shortLabel ?: "fallback"
-                println("[VERIFY_LOC] WindowsGpsOk=true lat=${gpsResult.latitude} lon=${gpsResult.longitude} acc=${gpsResult.accuracyMeters} src=${gpsResult.source} label=$gpsLabel")
+                println("[VERIFY_LOC] OsGpsOk=true os=${platform.os} lat=${gpsResult.latitude} lon=${gpsResult.longitude} acc=${gpsResult.accuracyMeters} src=${gpsResult.source} label=$gpsLabel")
             }
-            else -> println("[VERIFY_LOC] WindowsGpsOk=false state=$gpsResult")
+            else -> println("[VERIFY_LOC] OsGpsOk=false os=${platform.os} state=$gpsResult")
         }
 
         val tileResult = runBlocking { controller.tileRepository.loadTile(z = 15, x = 26425, y = 17094) }

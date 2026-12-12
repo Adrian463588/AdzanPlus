@@ -90,6 +90,7 @@ import com.adzannotif.desktop.data.ResolvedPlace
 import com.adzannotif.desktop.data.SlippyMapMath
 import com.adzannotif.desktop.data.TileLoadResult
 import com.adzannotif.desktop.platform.DesktopGeolocationResult
+import com.adzannotif.desktop.platform.DesktopOs
 import com.adzannotif.shared.domain.AppLanguage
 import com.adzannotif.shared.domain.OfflineCityCatalog
 import com.adzannotif.shared.domain.SharedLocationInfo
@@ -136,6 +137,7 @@ fun LocationPickerDialog(
         timeZoneId: String,
         isAutoDetected: Boolean,
     ) -> Unit,
+    os: DesktopOs = DesktopOs.detect(),
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -152,6 +154,7 @@ fun LocationPickerDialog(
             onDismiss = onDismiss,
             onSelectCity = onSelectCity,
             onSaveMapLocation = onSaveMapLocation,
+            os = os,
         )
     }
 }
@@ -176,6 +179,7 @@ fun LocationPickerContent(
         timeZoneId: String,
         isAutoDetected: Boolean,
     ) -> Unit,
+    os: DesktopOs = DesktopOs.detect(),
     modifier: Modifier = Modifier.width(780.dp).heightIn(min = 560.dp, max = 660.dp),
 ) {
     val isId = language == AppLanguage.INDONESIAN
@@ -451,7 +455,7 @@ fun LocationPickerContent(
 
                 when (mode) {
                     LocationPickerMode.MAP_GPS -> {
-                        // Search bar + Windows Location Services ("Use My Location")
+                        // Search bar + OS Location Services ("Use My Location")
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -505,7 +509,7 @@ fun LocationPickerContent(
                             }
                         }
 
-                        // Offline / Rate-limit / Windows GPS banners (only displayed when triggered)
+                        // Offline / Rate-limit / OS GPS banners (only displayed when triggered)
                         gpsBanner?.let { banner ->
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
@@ -532,11 +536,25 @@ fun LocationPickerContent(
                                         Text(
                                             text = when (banner) {
                                                 is GpsBannerState.PermissionDenied ->
-                                                    if (isId) "Izin lokasi Windows nonaktif. Aktifkan di Settings -> Privacy & security -> Location."
-                                                    else banner.guidance
+                                                    if (isId) {
+                                                        when (os) {
+                                                            DesktopOs.LINUX -> "Layanan lokasi Ubuntu nonaktif. Aktifkan di Settings -> Privacy -> Location Services."
+                                                            DesktopOs.MACOS -> "Izin lokasi macOS nonaktif. Aktifkan di System Settings -> Privacy -> Location Services."
+                                                            DesktopOs.WINDOWS -> "Izin lokasi Windows nonaktif. Aktifkan di Settings -> Privacy & security -> Location."
+                                                        }
+                                                    } else {
+                                                        banner.guidance
+                                                    }
                                                 GpsBannerState.TimedOut ->
-                                                    if (isId) "Waktu deteksi lokasi habis. Coba lagi atau pilih di peta."
-                                                    else "Windows location request timed out. Retry or search on the map."
+                                                    if (isId) {
+                                                        "Waktu deteksi lokasi habis. Coba lagi atau pilih di peta."
+                                                    } else {
+                                                        when (os) {
+                                                            DesktopOs.LINUX -> "Ubuntu location request timed out. Retry or search on the map."
+                                                            DesktopOs.MACOS -> "macOS location request timed out. Retry or search on the map."
+                                                            DesktopOs.WINDOWS -> "Windows location request timed out. Retry or search on the map."
+                                                        }
+                                                    }
                                                 is GpsBannerState.Unavailable ->
                                                     if (isId) "Sensor lokasi tidak tersedia (${banner.reason}). Gunakan peta atau daftar kota offline."
                                                     else "Location hardware unavailable (${banner.reason}). Search on the map or choose an offline city."
@@ -548,7 +566,7 @@ fun LocationPickerContent(
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         if (banner is GpsBannerState.PermissionDenied) {
                                             TextButton(onClick = { onOpenOsLocationSettings() }) {
-                                                Text(if (isId) "Buka Pengaturan Windows" else "Open Location Settings")
+                                                Text(if (isId) "Buka Pengaturan Lokasi" else "Open Location Settings")
                                             }
                                         } else {
                                             TextButton(onClick = { triggerGpsDetection() }) {
@@ -583,9 +601,9 @@ fun LocationPickerContent(
                                         Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(
                                             text = if (isId) {
-                                                "Koneksi peta tidak tersedia. Peta tersimpan, 98 kota offline, dan koordinat manual tetap siap digunakan."
+                                                "Koneksi peta tidak tersedia. Peta tersimpan, ${OfflineCityCatalog.allCities.size} kota offline, dan koordinat manual tetap siap digunakan."
                                             } else {
-                                                "Map search is offline. Cached tiles, 98 offline cities, and manual coordinates remain ready."
+                                                "Map search is offline. Cached tiles, ${OfflineCityCatalog.allCities.size} offline cities, and manual coordinates remain ready."
                                             },
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -593,7 +611,7 @@ fun LocationPickerContent(
                                     }
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         TextButton(onClick = { mode = LocationPickerMode.OFFLINE_CITIES }) {
-                                            Text(if (isId) "98 Kota Offline" else "Offline Cities")
+                                            Text(if (isId) "${OfflineCityCatalog.allCities.size} Kota Offline" else "Offline Cities")
                                         }
                                         TextButton(onClick = { mode = LocationPickerMode.MANUAL }) {
                                             Text("Manual")
@@ -778,8 +796,13 @@ fun LocationPickerContent(
                                             CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                                         }
                                     }
+                                    val gpsTag = when (os) {
+                                        DesktopOs.LINUX -> gpsSourceLabel ?: "Ubuntu GPS"
+                                        DesktopOs.MACOS -> gpsSourceLabel ?: "macOS GPS"
+                                        DesktopOs.WINDOWS -> "Windows GPS"
+                                    }
                                     val sourceTag = when {
-                                        gpsAccuracyMeters != null -> "Windows GPS ±${gpsAccuracyMeters!!.roundToInt()} m"
+                                        gpsAccuracyMeters != null -> "$gpsTag ±${gpsAccuracyMeters!!.roundToInt()} m"
                                         isAutoDetected -> if (isId) "GPS Tersimpan" else "Saved GPS"
                                         isOffline -> if (isId) "Mode Offline" else "Offline fallback"
                                         else -> if (isId) "Pin peta" else "Map pin"

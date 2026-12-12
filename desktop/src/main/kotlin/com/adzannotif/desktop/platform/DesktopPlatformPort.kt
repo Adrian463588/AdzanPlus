@@ -114,7 +114,7 @@ object DesktopPlatformFactory {
                 audioPlayer = LinuxAudioPlayer(jvmAudio),
                 autostart = LinuxAutostart(),
                 systemMonitor = LinuxSystemEventMonitor(),
-                locationProvider = UnsupportedLocationProvider("Native GPS auto-detect is currently enabled on Windows. Pick a point on the map or choose an offline city."),
+                locationProvider = LinuxLocationProvider(),
             )
         }
     }

@@ -258,4 +258,64 @@ class DesktopAppControllerTest {
         offlineReloaded.shutdown()
         controller.shutdown()
     }
+
+    @Test
+    fun ubuntuLinuxLocationFlowsUpdatePinLabelTrayWidgetsAndSurviveOfflineRestart() {
+        val statePath = tempFolder.newFile("ubuntu-e2e-state.json").toPath()
+        val store = DesktopPreferencesStore(statePath)
+        val trayHistory = mutableListOf<String>()
+        val fixedClock = object : Clock {
+            override fun now(): Instant = Instant.parse("2026-12-12T10:30:00Z")
+        }
+        val linuxBundle = DesktopPlatformBundle(
+            os = DesktopOs.LINUX,
+            notifier = FakeNotifier(),
+            audioPlayer = FakeAudioPlayer(),
+            autostart = FakeAutostart(),
+            systemMonitor = FakeMonitor(),
+            locationProvider = com.adzannotif.desktop.platform.LinuxLocationProvider(
+                commandRunner = { _, _ -> Result.success(0 to "ADZAN_LINUX_GEO:OK|-7.7785|110.3765|22.0|GeoClue2") },
+                settingsLauncher = { true },
+            ),
+        )
+        val controller = DesktopAppController(
+            store = store,
+            platform = linuxBundle,
+            clock = fixedClock,
+            onStateSyncedToTray = { s ->
+                s.preferences.userSettings.selectedLocation?.name?.let { trayHistory.add(it) }
+            },
+        )
+        controller.start()
+
+        // Flow 1 + 3: Search/GPS resolves Terban, Yogyakarta -> updates schedule, observatory & tray
+        val detected = controller.detectCurrentLocation()
+        assertTrue(detected is com.adzannotif.desktop.platform.DesktopGeolocationResult.Success)
+        controller.saveMapLocation("Terban, Yogyakarta", "Indonesia", -7.7785, 110.3765, 113.0, "Asia/Jakarta", isAutoDetected = true)
+        val terbanFajr = controller.uiState.value.todaySchedule!!.fajr
+
+        // Flow 2: Drag pin to Caturtunggal/Jakarta neighborhood -> reverse geocode label updates schedule & tray
+        controller.saveMapLocation("Menteng, Jakarta Pusat", "Indonesia", -6.1950, 106.8350, 12.0, "Asia/Jakarta", isAutoDetected = false)
+        assertNotEquals(terbanFajr, controller.uiState.value.todaySchedule!!.fajr)
+        assertTrue("Menteng, Jakarta Pusat" in trayHistory)
+        controller.shutdown()
+
+        // Flow 4: Offline restart without network/GeoClue2 preserves saved neighborhood & manual override works
+        val offlineLinux = DesktopAppController(
+            store = DesktopPreferencesStore(statePath),
+            platform = linuxBundle.copy(
+                locationProvider = com.adzannotif.desktop.platform.LinuxLocationProvider(
+                    commandRunner = { _, _ -> Result.success(1 to "ADZAN_LINUX_GEO:UNAVAILABLE|Offline") },
+                ),
+            ),
+            clock = fixedClock,
+        )
+        offlineLinux.start()
+        assertEquals("Menteng, Jakarta Pusat", offlineLinux.uiState.value.preferences.userSettings.selectedLocation?.name)
+        offlineLinux.selectLocation(OfflineCityCatalog.allCities.first { it.id == "id_yogyakarta" })
+        assertEquals("id_yogyakarta", offlineLinux.uiState.value.preferences.userSettings.selectedLocation?.id)
+        offlineLinux.saveCustomCoordinates("Merapi Offline Station", -7.5407, 110.4457, 900.0, "Asia/Jakarta")
+        assertEquals("Merapi Offline Station", offlineLinux.uiState.value.preferences.userSettings.selectedLocation?.name)
+        offlineLinux.shutdown()
+    }
 }

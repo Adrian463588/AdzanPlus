@@ -198,4 +198,58 @@ class LinuxPlatformAdapterTest {
         val decoded = Json.decodeFromString<TrayMenuSnapshot>(encoded)
         assertEquals(snap, decoded)
     }
+
+    @Test
+    fun linuxLocationProviderParsesGeoClue2PortalDeniedTimeoutAndSettings() {
+        val geoclue = LinuxLocationProvider.parseGeolocationOutput(
+            "ADZAN_LINUX_GEO:OK|-7.778512|110.376541|38.0|GeoClue2",
+        )
+        assertTrue(geoclue is DesktopGeolocationResult.Success)
+        val okGeo = geoclue as DesktopGeolocationResult.Success
+        assertEquals(-7.778512, okGeo.latitude, 0.000001)
+        assertEquals(110.376541, okGeo.longitude, 0.000001)
+        assertEquals(38.0, okGeo.accuracyMeters)
+        assertEquals("GeoClue2", okGeo.source)
+
+        val portal = LinuxLocationProvider.parseGeolocationOutput(
+            "ADZAN_LINUX_GEO:OK|-6.208800|106.845600|na|XDG Portal",
+        )
+        assertTrue(portal is DesktopGeolocationResult.Success)
+        assertEquals("XDG Portal", (portal as DesktopGeolocationResult.Success).source)
+        assertEquals(null, portal.accuracyMeters)
+
+        val denied = LinuxLocationProvider.parseGeolocationOutput(
+            "ADZAN_LINUX_GEO:DENIED|Enable Ubuntu Settings -> Privacy -> Location Services.",
+        )
+        assertTrue(denied is DesktopGeolocationResult.PermissionDenied)
+        assertTrue((denied as DesktopGeolocationResult.PermissionDenied).guidance.contains("Privacy"))
+
+        val timeout = LinuxLocationProvider.parseGeolocationOutput("ADZAN_LINUX_GEO:TIMEOUT")
+        assertTrue(timeout is DesktopGeolocationResult.TimedOut)
+
+        val unavailable = LinuxLocationProvider.parseGeolocationOutput(
+            "ADZAN_LINUX_GEO:UNAVAILABLE|GeoClue2 service not active",
+        )
+        assertTrue(unavailable is DesktopGeolocationResult.Unavailable)
+
+        val launchedCmds = mutableListOf<List<String>>()
+        val provider = LinuxLocationProvider(
+            commandRunner = { cmd, _ ->
+                launchedCmds.add(cmd)
+                Result.success(0 to "ADZAN_LINUX_GEO:OK|-7.7785|110.3765|25.0|GeoClue2")
+            },
+            settingsLauncher = { cmd ->
+                launchedCmds.add(cmd)
+                cmd.last() == "privacy"
+            },
+        )
+        val live = provider.detectCurrentLocation(timeoutSeconds = 8L)
+        assertTrue(live is DesktopGeolocationResult.Success)
+        assertEquals("python3", launchedCmds.first().first())
+
+        val opened = provider.openOsLocationSettings()
+        assertTrue(opened)
+        assertTrue(launchedCmds.any { it == listOf("gnome-control-center", "location") })
+        assertTrue(launchedCmds.any { it == listOf("gnome-control-center", "privacy") })
+    }
 }
