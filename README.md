@@ -1,18 +1,21 @@
 <p align="center">
-  <img src="./docs/banner.jpg" alt="AdzanPlus — Prayer Times, Adhan Alarms, Qibla Compass, and Celestial Astronomy" width="100%" />
+  <img src="./docs/banner.jpg" alt="AdzanPlus and AdzanNotif multi-platform prayer times, Adhan alerts, Qibla compass, and Celestial Observatory banner" width="100%" />
 </p>
 
-<h1 align="center">AdzanPlus &amp; AdzanNotif Desktop</h1>
+<h1 align="center">AdzanPlus &amp; AdzanNotif</h1>
 
 <p align="center">
-  <strong>Islamic prayer times, Adhan alarms, Qibla compass, celestial observatory, and interactive OSM/GPS location discovery for Windows Desktop, Android, and Kotlin Multiplatform.</strong>
+  <strong>On-device Islamic prayer times, punctual Adhan alerts, Qibla compass, interactive OSM/MapKit &amp; GPS location picking, home/desktop widgets, and a full Celestial Astronomy Observatory for iOS, Ubuntu Linux, macOS, Windows, and Android.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.3.2"><img src="https://img.shields.io/badge/Release-v2.3.2-006C4C?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v2.3.2" /></a>
-  <a href="https://github.com/Adrian463588/AdzanPlus/releases/latest"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Supported Platform: Windows 10/11 64-bit" /></a>
-  <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-API%2024%E2%80%9335-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android API 24-35" /></a>
-  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.1%2B%20KMP-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1+ Multiplatform" /></a>
+  <a href="https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.4.0"><img src="https://img.shields.io/badge/Release-v2.4.0-006C4C?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v2.4.0" /></a>
+  <a href="#downloads--installers"><img src="https://img.shields.io/badge/iOS-16.0%2B%20SwiftUI-111D30?style=for-the-badge&logo=apple&logoColor=white" alt="iOS 16.0+ SwiftUI and WidgetKit" /></a>
+  <a href="#downloads--installers"><img src="https://img.shields.io/badge/Ubuntu-22.04%20%2F%2024.04%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white" alt="Ubuntu 22.04 and 24.04 LTS" /></a>
+  <a href="#downloads--installers"><img src="https://img.shields.io/badge/macOS-13%2B%20Universal-333333?style=for-the-badge&logo=macos&logoColor=white" alt="macOS 13 Ventura and newer" /></a>
+  <a href="#downloads--installers"><img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10 and 11 64-bit" /></a>
+  <a href="#downloads--installers"><img src="https://img.shields.io/badge/Android-API%2024%E2%80%9335-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android API 24-35" /></a>
+  <a href="#verification--build-status"><img src="https://img.shields.io/badge/Checks-KMP%20%2B%20SwiftPM%20%2B%20WSL%20Passing-2E7D32?style=for-the-badge" alt="Verification passing for KMP, SwiftPM, Windows, and Ubuntu WSL" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E5A93C?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
@@ -21,12 +24,12 @@
 ## Table of Contents
 
 - [Overview](#overview)
-- [Download for Windows](#download-for-windows)
-- [Windows Desktop Screenshots](#windows-desktop-screenshots)
-- [Key Features](#key-features)
-- [Android Screenshots](#android-screenshots)
-- [Architecture & Project Docs](#architecture--project-docs)
-- [Getting Started (Build & Test)](#getting-started-build--test)
+- [Downloads & Installers](#downloads--installers)
+- [Multi-Platform Feature Parity Matrix](#multi-platform-feature-parity-matrix)
+- [Visual Showcase](#visual-showcase)
+- [Core Capabilities](#core-capabilities)
+- [Architecture & Documentation Hub](#architecture--documentation-hub)
+- [Verification & Build Status](#verification--build-status)
 - [Privacy & Security](#privacy--security)
 - [Author & License](#author--license)
 
@@ -34,185 +37,183 @@
 
 ## Overview
 
-**AdzanPlus** computes daily Islamic prayer times, Qibla bearings, Umm al-Qura Hijri dates, and Sun/Moon/Star ephemeris directly on your device without relying on external prayer-time APIs.
+**AdzanPlus** computes prayer schedules, Qibla bearings, Umm al-Qura Hijri dates, and real-time Sun/Moon/Star ephemerides directly on your device with zero reliance on external prayer-time APIs or cloud accounts.
 
-Its astronomical math lives in pure Kotlin Multiplatform modules (`:core-prayer` and `:core-astronomy`), shared cleanly between the **AdzanNotif Desktop** application (`:desktop`, targeting Windows 10/11 first) and the **Android** app (`:app`). Both Light and Dark themes plus **English** and **Indonesian** interfaces are built in.
+Pure astronomical calculation engines live in shared Kotlin Multiplatform cores (`:core-prayer` and `:core-astronomy`) powering **Android**, **Windows**, **Ubuntu Linux**, and **macOS**, paired with a mathematical-parity pure-Foundation SwiftPM core (`AdzanNotifDomain`) powering **iOS & iPadOS**. Both **English** and **Indonesian** interfaces alongside Light, Dark, and Night Sky Observatory themes ship out of the box.
 
 ---
 
-## Download for Windows
+## Downloads & Installers
 
-Grab the latest verified Windows Desktop build from **[GitHub Releases (`v2.3.2`)](https://github.com/Adrian463588/AdzanPlus/releases/latest)** or view detailed release notes in **[CHANGELOG.md](CHANGELOG.md)**.
+Latest verified installers are published under **[GitHub Releases (`v2.4.0`)](https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.4.0)**. Full release history and SHA-256 verification checksums are tracked in **[CHANGELOG.md](CHANGELOG.md)**.
 
-| Distribution | Package File | Best For | Direct Download (`v2.3.2`) |
+| Platform | Artifact / Distribution | Type & Size | Direct Download (`v2.4.0`) |
 |---|---|---|---|
-| **Recommended — Windows Installer (NSIS)** | `AdzanNotif-Desktop-2.3.2-setup.exe` | Standard one-click setup with Start Menu & Desktop shortcuts, app icon, and Windows Apps uninstaller | [Download Installer](https://github.com/Adrian463588/AdzanPlus/releases/latest/download/AdzanNotif-Desktop-2.3.2-setup.exe) |
-| **Portable — Standalone Bundle (ZIP)** | `AdzanNotif-Desktop-2.3.2-win64-portable.zip` | Zero-install testing or portable USB/folder use; extract and run `AdzanNotif Desktop.exe` directly | [Download Portable ZIP](https://github.com/Adrian463588/AdzanPlus/releases/latest/download/AdzanNotif-Desktop-2.3.2-win64-portable.zip) |
-| **All Release Artifacts** | `.exe`, `.msi`, portable `.zip`, SHA-256 checksums | Inspecting verification hashes or choosing an alternative format | [View `v2.3.2` Release](https://github.com/Adrian463588/AdzanPlus/releases/tag/v2.3.2) |
+| **Windows (10 / 11 x64)** | `AdzanNotif-Desktop-2.4.0-setup.exe` | **Recommended** NSIS Installer (`95.42 MB`) | [Download Setup (.exe)](https://github.com/Adrian463588/AdzanPlus/releases/download/v2.4.0/AdzanNotif-Desktop-2.4.0-setup.exe) |
+| **Windows (10 / 11 x64)** | `AdzanNotif-Desktop-2.4.0-win64-portable.zip` | Portable ZIP Bundle (`108.73 MB`) | [Download Portable (.zip)](https://github.com/Adrian463588/AdzanPlus/releases/download/v2.4.0/AdzanNotif-Desktop-2.4.0-win64-portable.zip) |
+| **Windows (10 / 11 x64)** | `AdzanNotif-Desktop-2.4.0.msi` | Windows Installer (`110.09 MB`) | [Download MSI (.msi)](https://github.com/Adrian463588/AdzanPlus/releases/download/v2.4.0/AdzanNotif-Desktop-2.4.0.msi) |
+| **Ubuntu / Linux (x64)** | `adzanotif-desktop_2.4.0_amd64.deb` | **Recommended** Debian Package (`101.71 MB`) | [Download Debian (.deb)](https://github.com/Adrian463588/AdzanPlus/releases/download/v2.4.0/adzanotif-desktop_2.4.0_amd64.deb) |
+| **Ubuntu / Linux (x64)** | `adzanotif-desktop-2.4.0-x86_64.AppImage` | Portable AppImage (`110.73 MB`) | [Download AppImage](https://github.com/Adrian463588/AdzanPlus/releases/download/v2.4.0/adzanotif-desktop-2.4.0-x86_64.AppImage) |
+| **Android (7.0 – 15)** | `AdzanPlus-2.4.0-android-release.apk` | Release APK, debug-signed (`17.89 MB`) | [Download APK (.apk)](https://github.com/Adrian463588/AdzanPlus/releases/download/v2.4.0/AdzanPlus-2.4.0-android-release.apk) |
+| **macOS (13 Ventura+)** | Build `.app` / `.dmg` on macOS | Source Build (`./scripts/verify-macos.sh --package`) | [macOS Build Guide](#macos-13-ventura--apple-silicon--intel) |
+| **iOS & iPadOS (16.0+)** | Xcode Project (`iosApp/AdzanNotif.xcodeproj`) | Source Build (`./scripts/verify-ios.sh`) | [iOS & iPadOS Setup](iosApp/README.md) |
 
-> **System Requirements & Runtime Notes**
-> - **OS**: Windows 10 or Windows 11 (64-bit / `x64`).
-> - **Zero Extra Runtimes**: Self-contained Java 21 runtime and Skiko renderer are bundled inside the package — no separate Java or WebView2 installation is needed.
-> - **SmartScreen Notice**: Open-source release builds are currently unsigned. If Windows Defender SmartScreen shows *"Windows protected your PC"*, click **More info** → **Run anyway**.
-> - **Checksum Verification**: Verify downloads against the SHA-256 hashes published in the [GitHub Release notes](https://github.com/Adrian463588/AdzanPlus/releases/latest) via PowerShell: `Get-FileHash .\AdzanNotif-Desktop-2.3.2-setup.exe -Algorithm SHA256`.
+### Platform Installation Instructions
 
-### Quick Install Steps
+#### Windows (10 / 11 64-bit)
+1. **Installer (Recommended)**: Download `AdzanNotif-Desktop-2.4.0-setup.exe`, run the setup wizard, and launch **AdzanNotif Desktop** from the Start Menu or Desktop shortcut.
+2. **Portable Bundle**: Extract `AdzanNotif-Desktop-2.4.0-win64-portable.zip`, keep `AdzanNotif Desktop.exe` alongside its sibling `app/` and `runtime/` directories, and run `AdzanNotif Desktop.exe`.
+3. **Runtime & SmartScreen**: Compose Desktop bundles a self-contained Java 21 runtime and Skiko renderer, so neither external Java nor Microsoft Edge WebView2 installation is required. Because open-source builds are not EV-code-signed, Windows Defender SmartScreen may display *"Windows protected your PC"* — select **More info** -> **Run anyway** after verifying the SHA-256 hash:
+   ```powershell
+   Get-FileHash .\AdzanNotif-Desktop-2.4.0-setup.exe -Algorithm SHA256
+   ```
 
-1. **Installer (Recommended)**: Download `AdzanNotif-Desktop-2.3.2-setup.exe`, run the setup wizard, and launch **AdzanNotif Desktop** from the Start Menu or Desktop shortcut.
-2. **Portable Bundle**: Download and extract `AdzanNotif-Desktop-2.3.2-win64-portable.zip`, keep `AdzanNotif Desktop.exe` together with its sibling `app/` and `runtime/` folders, and double-click `AdzanNotif Desktop.exe`.
-3. **Optional Location Setup**: Click the location pill in the top header to search neighborhoods (e.g. `Terban, Yogyakarta`), drag the map pin, or click **Use My Location** (enable *Windows Settings → Privacy & security → Location* if prompted).
+#### Ubuntu / Linux (22.04 LTS / 24.04 LTS+ — Wayland & X11)
+1. **Debian Package (`.deb`, Recommended)**:
+   ```bash
+   sudo apt update
+   sudo apt install ./adzanotif-desktop_2.4.0_amd64.deb
+   ```
+   Installs dependencies (`libgtk-3-0`, `libayatana-appindicator3-1`, `libnotify-bin`, PulseAudio/PipeWire/ALSA tools, `python3-gi`) and desktop menu entries.
+2. **Portable AppImage (`.AppImage`)**:
+   ```bash
+   chmod +x adzanotif-desktop-2.4.0-x86_64.AppImage
+   ./adzanotif-desktop-2.4.0-x86_64.AppImage
+   ```
+   If FUSE is not available in your environment, pass `--appimage-extract-and-run`. Under Wayland compositors without explicit window positioning, floating widgets render via standard desktop windows without errors.
 
----
+#### macOS (13 Ventura+ — Apple Silicon & Intel)
+Prebuilt `.dmg` archives require a macOS host (`hdiutil` and `swiftc`). On macOS with JDK 21 and Xcode Command Line Tools:
+1. Run `./scripts/verify-macos.sh --package` to compile `AdzanMacHelper.swift`, run tests, and build `.app` and `.dmg` packages under `desktop/build/compose/binaries/main/dmg/`.
+2. Open the generated `.dmg` and drag **AdzanNotif Desktop.app** into **Applications**.
+3. **Gatekeeper Notice**: For locally signed/unsigned `.app` bundles without Apple notarization, Control-click **AdzanNotif Desktop.app** -> **Open** on first launch, and allow **AdzanNotif** in **System Settings -> Notifications** and **Privacy & Security -> Location Services**.
 
-## Windows Desktop Screenshots
+#### iOS & iPadOS (iOS 16.0+ — iPhone & iPad)
+No `.ipa` or TestFlight link is published yet because distribution requires an Apple Developer provisioning team. Build cleanly on macOS:
+1. Open [iosApp/AdzanNotif.xcodeproj](iosApp/AdzanNotif.xcodeproj) in Xcode 15 or Xcode 16+.
+2. Select your Apple Developer Team for **AdzanNotif** and **AdzanNotifWidgets**, keeping App Group `group.com.adzannotif.app` and **Time Sensitive Notifications** enabled.
+3. Run on an iPhone or iPad Simulator (`Cmd+R`), or execute `./scripts/verify-ios.sh` (see [iosApp/README.md](iosApp/README.md) for capability and widget tips).
 
-*Verified captures of AdzanNotif Desktop (`v2.3.2`) highlighting the top menu bar, keyboard-navigable left rail, prayer dashboard, interactive OpenStreetMap & Windows GPS picker, observatory, and floating desktop widget.*
-
-| Today Dashboard & Navigation Menu (Light) | Today Dashboard & Navigation Menu (Dark) |
-|:---:|:---:|
-| <img src="./docs/screenshots/desktop/windows_today_light.png" width="440" alt="AdzanNotif Desktop Light theme showing top menu bar, navigation rail, Maghrib countdown, Qibla card, observatory card, and widget toggles" /> | <img src="./docs/screenshots/desktop/windows_today_dark.png" width="440" alt="AdzanNotif Desktop Dark theme showing navigation menu, timetable, and controls" /> |
-| *Top menu strip (`Prayer`, `Observatory`, `Widgets`, `Audio`, `Help`), keyboard rail (`Ctrl+1..6`), live countdown, Qibla, Sky card, and widget switches.* | *Dark theme parity with `#0F1513` surfaces and `#88D6B7` emerald highlights.* |
-
-| Interactive OSM Map & GPS Picker (Light) | Interactive OSM Map & GPS Picker (Dark) |
-|:---:|:---:|
-| <img src="./docs/screenshots/desktop/windows_map_picker_light.png" width="440" alt="Interactive OpenStreetMap Location Picker showing Terban, Gondokusuman, Yogyakarta pin, search input, Use My Location button, and zoom controls" /> | <img src="./docs/screenshots/desktop/windows_map_picker_dark.png" width="440" alt="Interactive OpenStreetMap Location Picker in Dark theme with hue-rotated OSM dark filter" /> |
-| *Pan/zoom slippy OSM map, Nominatim neighborhood search, draggable pin, and Windows GPS detection.* | *Theme-matched Dark OSM rendering (`invert + 180° hue-rotate`) with local PNG disk cache and 98-city offline fallback.* |
-
-| Sky Observatory & 24h Twilight Band | 2D Polar Star Map & Constellations |
-|:---:|:---:|
-| <img src="./docs/screenshots/desktop/windows_observatory_overview.png" width="440" alt="Windows Desktop Sky Observatory showing live solar phase, 24-hour twilight band, and Sun/Moon ephemeris" /> | <img src="./docs/screenshots/desktop/windows_observatory_starmap.png" width="440" alt="Windows Desktop 2D Polar Star Map displaying bright stars, 40 IAU constellations, and sky time controls" /> |
-| *Live solar phase badge, Golden/Blue Hour bands, and Sun/Moon telemetry calculated locally.* | *500-star zenith projection, 40 IAU constellations, interactive pan/zoom, and `±12h` simulation slider.* |
-
-| Desktop Qibla Bearing | Floating Prayer Schedule Widget |
-|:---:|:---:|
-| <img src="./docs/screenshots/desktop/windows_qibla.png" width="440" alt="Windows Desktop Qibla bearing compass relative to True North" /> | <img src="./docs/screenshots/desktop/windows_widget_prayer.png" width="240" alt="Floating always-on-top Windows desktop Prayer Schedule Widget" /> |
-| *Great-circle Qibla bearing (`True North`) and distance to the Ka'bah.* | *Always-on-top draggable desktop widget with live countdown, opacity lock, and compact mode.* |
-
----
-
-## Key Features
-
-### 1. Prayer Times, Alerts & Desktop Scheduling
-- **Calculation Methods**: Kemenag RI (default `+2 min` *ihtiyat*), Muslim World League (MWL), Umm Al-Qura (Makkah), Egyptian General Authority of Survey, Karachi, Tehran, ISNA, MUIS (Singapore), Gulf, Kuwait, Qatar, and custom twilight angles.
-- **Jurisprudence & Adjustments**: Shafi'i/Maliki/Hanbali vs. Hanafi Asr shadow ratios, high-latitude fallback rules, and per-prayer minute offsets.
-- **Full Daily Timeline**: Imsak, Fajr (Subuh), Sunrise (Syuruq), Dhuha (`+4.5°`), Dhuhr, Asr, Maghrib, Isha, Islamic Midnight, and Tahajjud.
-- **Native Windows Alerts & Audio**: Pre-Adhan countdown reminders (`5–30 min`), exact Adhan alerts delivered via Windows WinRT Toast notifications (`WindowsToastNotifier`) with tray balloon fallback, bundled Adhan MP3 playback (`Makkah`, `Madinah`, `Al-Aqsa`, `Egypt`, `Kuwait`, `Fajr Special`) or local `.mp3`/`.wav`/`.ogg` files, plus power-resume and clock/timezone change reconciliation.
-
-### 2. Online-First Location Discovery with Offline Fallback (Desktop)
-- **Interactive Map Picker**: OpenStreetMap slippy tiles (`z = 3..18`) with cursor-anchored wheel zoom, drag-to-pan, click-to-drop pin, draggable pin, and local tile caching (`%APPDATA%\AdzanNotif\tile-cache\osm`).
-- **Address Search & Reverse Geocoding**: Debounced Nominatim lookup and pin-drop reverse geocoding resolving down to sub-district/neighborhood granularity (e.g., `Terban, Gondokusuman, Kota Yogyakarta`), throttled politely with a `User-Agent` header.
-- **Windows Location Services (GPS)**: Native WinRT `Windows.Devices.Geolocation.Geolocator` integration with clear permission-denied (`ms-settings:privacy-location`), timeout, and hardware-unavailable recovery.
-- **Offline Directory & Manual Precision**: 98 embedded global & Indonesian cities (`OfflineCityCatalog`), offline regional timezone resolver (`OfflineTimezoneResolver`), and manual coordinate entry.
-
-### 3. Celestial Astronomy Suite (`:core-astronomy`)
-- **Astronomy Dashboard**: Live solar phase (`Night`, `Astronomical/Nautical/Civil Twilight`, `Blue Hour`, `Golden Hour`, `Day`), Sun/Moon summaries, and 24-hour twilight band.
-- **Sun & Moon Detail Views**: 24-hour solar elevation arc, photographic Golden/Blue Hour windows, Canvas Moon phase graphic, illumination %, lunar age, rise/transit/set times, apogee/perigee distance, and 30-day phase cycle.
-- **2D Polar Star Map & Hijri Dual Calendar**: 500 Hipparcos bright stars (`mag ≤ 4.5`), 40 constellations, Umm al-Qura Hijri conversion, and optional celestial event alerts.
-
-### 4. Widgets & System Integration
-- **Windows Desktop**: Native top `MenuBar`, keyboard shortcuts (`Ctrl+1..6`, `Ctrl+,`, `Ctrl+W`, `Ctrl+Q`, `Esc`), Windows System Tray host, single-instance foreground restoration, launch-at-login Registry toggle, and draggable **Prayer**, **Moon**, and **Sun** floating widgets.
-- **Android**: Material 3 responsive screens, `AlarmManager.setExactAndAllowWhileIdle()`, `WorkManager`, hardware button alarm stop, and Jetpack Glance Home Screen widgets (`Prayer Timetable 3×4` + `Astronomy Suite`).
+#### Android (API 24–35)
+Download `AdzanPlus-2.4.0-android-release.apk`, allow installs from your browser/file manager if prompted, and verify permissions for exact alarms (`SCHEDULE_EXACT_ALARM` on Android 12+) and location in Settings if you want GPS lookup.
 
 ---
 
-## Android Screenshots
+## Multi-Platform Feature Parity Matrix
 
-| Home & Dhuha | Monthly Schedule | Qibla Compass | Notifications & Reminders |
+| Capability | iOS / iPadOS (`iosApp/`) | Ubuntu Linux (`:desktop`) | macOS (`:desktop`) | Windows (`:desktop`) | Android (`:app`) |
+|---|---|---|---|---|---|
+| **100% Local Prayer Engine** | `AdzanNotifDomain` (SwiftPM parity `±1m`) | `:core-prayer` KMP | `:core-prayer` KMP | `:core-prayer` KMP | `:core-prayer` KMP |
+| **Map & GPS Location** | `CLLocationManager` + `MapKit` search/pin + 98 offline cities | `GeoClue2` / Portal + OSM/Nominatim + disk cache + 98 cities | `CLLocationManager` + OSM/Nominatim + disk cache + 98 cities | WinRT `Geolocator` + OSM/Nominatim + disk cache + 98 cities | Fused Location GPS + 98 offline cities |
+| **Native Adhan Notifications & Audio** | 64-slot `UNUserNotificationCenter`, `timeSensitive`, `<=28s` `.caf` clips + `AVAudioPlayer` | D-Bus `org.freedesktop.Notifications` + `pw-play`/`paplay`/JLayer | `UNUserNotificationCenter` (`timeSensitive`) + `afplay` / JLayer | WinRT Toast + AUMID + JLayer MP3/WAV | `AlarmManager` exact alarms + Media3 foreground service |
+| **Home / Desktop Widgets** | WidgetKit Home (S/M/L) & Lock Screen + Moon/Sun (`Text(style: .timer)`) | Floating Prayer, Moon & Sun desktop cards | Floating Spaces-ready Prayer, Moon & Sun desktop cards | Always-on-top Prayer, Moon & Sun floating cards | Jetpack Glance `3x4` Prayer & Astronomy widgets |
+| **System Tray / Menu Bar** | Contextual `.sheet`/Menu controls + iPad split sidebar | Top-bar `libayatana-appindicator3` + GTK menu | Monochrome `NSStatusItem` Menu Bar Extra + Screen MenuBar | System Tray menu + single-instance window restore | Quick audio banner + hardware dismiss |
+| **Celestial Astronomy Observatory** | Dashboard, Sun Arc, Canvas Moon, 500-star Zoom/Pan Map, Umm al-Qura Calendar | Dashboard, Sun Arc, Canvas Moon, 500-star Zoom/Pan Map, Hijri Calendar | Dashboard, Sun Arc, Canvas Moon, 500-star Zoom/Pan Map, Hijri Calendar | Dashboard, Sun Arc, Canvas Moon, 500-star Zoom/Pan Map, Hijri Calendar | Dashboard, Sun Arc, Canvas Moon, 500-star Star Map, Hijri Calendar |
+
+---
+
+## Visual Showcase
+
+### Windows Desktop (`v2.4.0` Runtime UI)
+
+| Today Dashboard & Menu Bar (Light) | Interactive OSM Map & GPS Picker | 2D Polar Star Map & Constellations | Floating Prayer Widget |
 |:---:|:---:|:---:|:---:|
-| <img src="./docs/screenshots/home.png" width="180" alt="Android Home screen showing next prayer countdown and Dhuha" /> | <img src="./docs/screenshots/schedule.png" width="180" alt="Android monthly offline prayer schedule" /> | <img src="./docs/screenshots/qibla.png" width="180" alt="Android Qibla compass" /> | <img src="./docs/screenshots/settings_reminder.png" width="180" alt="Android alarm modes and pre-adhan reminders" /> |
+| <img src="./docs/screenshots/desktop/windows_today_light.png" width="320" alt="Windows Desktop Light dashboard showing top menu bar, navigation rail, Maghrib countdown, Qibla compass, and Observatory summary" /> | <img src="./docs/screenshots/desktop/windows_map_picker_light.png" width="320" alt="Windows Interactive OpenStreetMap Picker centered on Terban, Gondokusuman, Yogyakarta" /> | <img src="./docs/screenshots/desktop/windows_observatory_starmap.png" width="320" alt="Windows 2D Polar Star Map displaying 500 bright stars and 40 constellations" /> | <img src="./docs/screenshots/desktop/windows_widget_prayer.png" width="210" alt="Windows floating always-on-top Prayer Schedule Widget" /> |
+| *Top menu strip (`Prayer`, `Observatory`, `Widgets`, `Audio`), live timer, Qibla, and Sky card.* | *Slippy OSM zoom/pan (`z=3..18`), Nominatim neighborhood search, and WinRT GPS detection.* | *Zenith projection with 500 Hipparcos stars, 40 IAU constellations, and `±12h` sky slider.* | *Draggable floating card with compact toggle and opacity lock.* |
 
-| Astronomy Dashboard | Sun & Twilight | Moon & 30-Day Cycle | Polar Star Map | Hijri Calendar | Prayer Widget | Astronomy Widget |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| <img src="./docs/screenshots/astronomy.png" width="115" alt="Android Astronomy Dashboard" /> | <img src="./docs/screenshots/sun_detail.png" width="115" alt="Android Sun detail" /> | <img src="./docs/screenshots/moon_detail.png" width="115" alt="Android Moon phases" /> | <img src="./docs/screenshots/star_map.png" width="115" alt="Android Star Map" /> | <img src="./docs/screenshots/hijri_calendar.png" width="115" alt="Android Hijri Calendar" /> | <img src="./docs/screenshots/widget-prayer-3x4.png" width="115" alt="Android Prayer Glance Widget" /> | <img src="./docs/screenshots/widget-astronomy.png" width="115" alt="Android Astronomy Glance Widget" /> |
+### Ubuntu Linux (`Xvfb` Headless Verification Captures & FigCraft Top-Bar Menu)
+
+| Ubuntu Today Dashboard (`Xvfb`) | Ubuntu OSM & `GeoClue2` Map Picker (`Xvfb`) | Ubuntu 2D Star Map (`Xvfb`) | AppIndicator Top Bar (FigCraft Preview) |
+|:---:|:---:|:---:|:---:|
+| <img src="./docs/screenshots/ubuntu/ubuntu_today_light.png" width="320" alt="Ubuntu Desktop Light dashboard rendered in Xvfb with Ctrl shortcuts and Yogyakarta prayer times" /> | <img src="./docs/screenshots/ubuntu/ubuntu_map_picker_light.png" width="320" alt="Ubuntu OpenStreetMap picker showing Terban, Yogyakarta and Use My Location GPS button" /> | <img src="./docs/screenshots/ubuntu/ubuntu_observatory_starmap.png" width="320" alt="Ubuntu Sky Observatory 2D Polar Star Map with Moon and Sun positions" /> | <img src="./docs/screenshots/ubuntu/ubuntu_appindicator_menu.png" width="220" alt="FigCraft UI preview of Ubuntu top-bar AppIndicator countdown and menu actions" /> |
+| *Rendered directly in WSL Ubuntu Xvfb during `./scripts/verify.sh`.* | *Live OSM tile load + `GeoClue2` / XDG Desktop Portal GPS integration.* | *Interactive zenith chart with live Alt/Az coordinates and star labels.* | *GNOME top-bar status countdown and D-Bus alert toggles.* |
+
+### macOS Desktop (`Skiko --os=macos` UI Renders & FigCraft Menu Bar Preview)
+
+| macOS Light UI & Unified Header | macOS Dark Theme (`#0F1513`) | Menu Bar Extra Popover (FigCraft Preview) |
+|:---:|:---:|:---:|
+| <img src="./docs/screenshots/macos/macos_today_light.png" width="360" alt="macOS Light theme render with unified sidebar, Cmd shortcuts, and Yogyakarta prayer card" /> | <img src="./docs/screenshots/macos/macos_today_dark.png" width="360" alt="macOS Dark theme render showing emerald surface contrast and Sky Observatory card" /> | <img src="./docs/screenshots/macos/macos_menubar_popover.png" width="230" alt="FigCraft UI preview of macOS monochrome NSStatusItem menu bar extra popover" /> |
+| *Traffic-light safe sidebar, `⌘1..⌘6` shortcuts, and unified Screen MenuBar layout.* | *Dark theme parity with tabular countdowns and floating widget switches.* | *Template menu bar countdown (`Maghrib 17:47`) and quick widget controls.* |
+
+### iOS & iPadOS (FigCraft Visual Design Previews)
+
+| iPhone Today Dashboard | iPad `NavigationSplitView` | Celestial Observatory Dashboard | Home Screen WidgetKit Suite |
+|:---:|:---:|:---:|:---:|
+| <img src="./docs/screenshots/ios/ios_today_light.png" width="180" alt="FigCraft preview of iPhone Today dashboard with Terban Yogyakarta location chip and 8 daily prayer events" /> | <img src="./docs/screenshots/ios/ipad_splitview_light.png" width="340" alt="FigCraft preview of iPad NavigationSplitView layout showing sidebar and multi-column Today dashboard" /> | <img src="./docs/screenshots/ios/ios_observatory_dashboard.png" width="180" alt="FigCraft preview of iPhone Astronomy Observatory dashboard showing Golden Hour badge and 24-hour twilight bar" /> | <img src="./docs/screenshots/ios/ios_widgets_home.png" width="240" alt="FigCraft preview of iOS Home Screen Prayer, Moon Phase, and Solar Observatory widgets" /> |
+| *Native SwiftUI `TabView`, location chip, and live `Text(style: .timer)` hero.* | *Adaptive iPad sidebar with active App Group queue count.* | *Night Sky `#050A14` palette with Sun, Moon, Star Map, and Hijri cards.* | *Small, Medium & Large Prayer widgets plus Moon & Sun Canvas widgets.* |
+
+### Android (`:app` Device & Emulator Captures)
+
+| Home & Dhuha | Monthly Schedule | Qibla Compass | Astronomy Dashboard | Star Map | Prayer Widget (`3×4`) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <img src="./docs/screenshots/home.png" width="145" alt="Android Home screen with Dhuha and next prayer countdown" /> | <img src="./docs/screenshots/schedule.png" width="145" alt="Android monthly offline prayer timetable" /> | <img src="./docs/screenshots/qibla.png" width="145" alt="Android live magnetometer Qibla compass" /> | <img src="./docs/screenshots/astronomy.png" width="145" alt="Android Celestial Observatory dashboard" /> | <img src="./docs/screenshots/star_map.png" width="145" alt="Android 2D Polar Star Map" /> | <img src="./docs/screenshots/widget-prayer-3x4.png" width="145" alt="Android Jetpack Glance 3x4 prayer widget" /> |
 
 ---
 
-## Architecture & Project Docs
+## Core Capabilities
 
-AdzanPlus follows **Clean Architecture** and **Kotlin Multiplatform** so pure domain engines stay decoupled from OS APIs:
+- **Global Calculation Methods & Rules**: Kemenag RI (`+2m` *ihtiyat*), Muslim World League (MWL), Umm Al-Qura, Egyptian General Authority, Karachi, ISNA, MUIS, Tehran, Gulf/Kuwait/Qatar (on KMP desktop/Android), custom angles, Shafi/Hanafi Asr shadow factors, High-Latitude fallbacks, and per-prayer offsets.
+- **Full Daily Timeline**: Imsak, Fajr (Subuh), Sunrise (Syuruq), Dhuha (`+4.5°`), Dhuhr, Asr, Maghrib, Isha, Islamic Midnight, and Tahajjud.
+- **Celestial Observatory**: Solar altitude & Golden/Blue Hour/Twilight transitions (`PhotoPhasePolicy`), parabolic Sun arc, dual-ellipse Canvas Moon orb, Earth-Moon distance + Apogee/Perigee indicator, 30-day phase calendar, 500 Hipparcos bright stars (`mag <= 4.5`) + 40 IAU constellations with zoom/pan/24h simulation slider, and dual Umm al-Qura Hijri/Gregorian grid (`1356–1500 AH`).
+- **Local-First Geo & Fallback**: Online map search down to sub-district/neighborhood granularity (for example, `Terban, Yogyakarta`) and OS GPS backed by cached map tiles, 98 embedded cities, manual coordinates, and offline timezone lookup.
 
-```text
-┌─────────────────────────────┐   ┌──────────────────────────────────────────┐
-│        :app (Android)       │   │        :desktop (Compose Desktop)        │
-│ Jetpack Compose + Glance    │   │ Windows MenuBar • WinRT Toast & GPS      │
-│ Hilt • Room • AlarmManager  │   │ JLayer Audio • Tray • Floating Widgets   │
-└──────────────┬──────────────┘   └────────────────────┬─────────────────────┘
-               │                                       │
-               ▼                                       ▼
-        ┌──────────────────────┐              ┌──────────────────────┐
-        │ :shared (KMP Domain) │◄────────────►│  :core-prayer (KMP)  │
-        │ Schedules, City DB,  │              │  :core-astronomy     │
-        │ Discrete Alert Plan  │              │  Pure Kotlin Math    │
-        └──────────────────────┘              └──────────────────────┘
-```
+---
 
-| Document / Directory | Description |
+## Architecture & Documentation Hub
+
+| Document / Script | Scope |
 |---|---|
-| [`PRD.md`](PRD.md) | Product requirements across Android, KMP astronomy, and desktop targets. |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Layer boundaries, dependency flow, and background scheduling guarantees. |
-| [`DESIGN.md`](DESIGN.md) | Material 3 palette tokens (`#006C4C` Light / `#88D6B7` Dark / Night Sky Observatory) and adaptive layout rules. |
-| [`ROADMAP.md`](ROADMAP.md) | Sprint history and multi-platform desktop milestone tracking. |
-| [`CHANGELOG.md`](CHANGELOG.md) | Versioned release history (`v2.3.2`, `v2.3.1`, `v2.3.0`, `v2.2.1`). |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Repository module map, iOS `AdzanNotifDomain` + WidgetKit architecture, audio compliance, and release gates |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Detailed desktop platform layers (Windows, macOS, Ubuntu Linux), iOS summary, and scheduling/security invariants |
+| [`iosApp/README.md`](iosApp/README.md) | Xcode prerequisites, App Group & Time Sensitive entitlements, Simulator run steps, and verification commands |
+| [`PRD.md`](PRD.md) | Core product requirements across prayer math, astronomy, and multi-platform targets |
+| [`DESIGN.md`](DESIGN.md) | Modern Islamic Elegance & Night Sky design tokens (`#006C4C`, `#88D6B7`, `#050A14`), adaptive breakpoints, and contrast rules |
+| [`design/specs/ios-ui.md`](design/specs/ios-ui.md) | iOS & iPadOS UI/UX specification and bilingual EN/ID Humanizer copy matrix |
+| [`design/specs/desktop-ubuntu-ui.md`](design/specs/desktop-ubuntu-ui.md) | Ubuntu Linux desktop UI/UX, AppIndicator, D-Bus, and `GeoClue2` specification |
+| [`design/specs/desktop-macos-ui.md`](design/specs/desktop-macos-ui.md) | macOS Apple HIG unified sidebar, Screen MenuBar, `NSStatusItem`, and Spaces widget specification |
+| [`design/specs/desktop-windows-ui.md`](design/specs/desktop-windows-ui.md) | Windows Desktop UI/UX, WinRT Toast, Tray, and Map Picker specification |
+| [`ROADMAP.md`](ROADMAP.md) & [`CHANGELOG.md`](CHANGELOG.md) | Release milestones, version history, and SHA-256 verification checksums |
+| [`scripts/verify.sh`](scripts/verify.sh) | Ubuntu Linux end-to-end verification, Xvfb screenshot render, live D-Bus/audio/map test, `.deb` & `.AppImage` packager |
+| [`scripts/verify-macos.sh`](scripts/verify-macos.sh) | macOS Swift helper compilation (`AdzanMacHelper.swift`), unit tests, UI renders, live alert checks, and `.dmg` packager |
+| [`scripts/verify-ios.sh`](scripts/verify-ios.sh) | iOS pure-Swift isolation audit, `.caf` <= 29s / star JSON validation, SwiftPM tests, optional SwiftLint, and `xcodebuild test` |
 
 ---
 
-## Getting Started (Build & Test)
+## Verification & Build Status
 
-### Prerequisites
-- **JDK**: JDK 21 (required for Compose Multiplatform `jpackage` desktop bundles)
-- **NSIS (`makensis.exe`)**: Optional on Windows for building the setup installer (`packageNsis` auto-detects `makensis.exe` or `MAKENSIS_PATH`)
-- **Ubuntu Linux Dependencies (22.04 LTS / 24.04 LTS+)**: `openjdk-21-jdk`, `libayatana-appindicator3-1`, `libgtk-3-0`, `libnotify-bin`, `pulseaudio-utils` (or `pipewire-bin` / `alsa-utils`), `python3-gi`, `desktop-file-utils`, `dpkg-deb`, `fakeroot`, `binutils`, plus `xvfb`, `dbus-x11`, and `appimagetool` (with `libfuse2` / `libfuse2t64`) for headless CI and AppImage bundles
-- **Android Studio / SDK**: Ladybug (`2024.2.1`)+ with Android SDK API `24–35` for `:app`
-
-### Clone
-```bash
-git clone https://github.com/Adrian463588/AdzanPlus.git
-cd AdzanPlus
-```
-
-### Build, Package & Verification Commands
+Latest checks executed on `v2.4.0`:
 
 ```powershell
-# Run all unit tests across KMP engines, Shared, Desktop, and Android
-.\gradlew.bat :core-prayer:jvmTest :core-astronomy:jvmTest :shared:jvmTest :desktop:test :app:testDebugUnitTest --no-daemon
+# KMP Cores, Shared, Desktop, and Android Unit Tests + Windows & Android Release Packaging (Windows host)
+.\gradlew.bat :core-prayer:jvmTest :core-astronomy:jvmTest :shared:jvmTest :desktop:test :app:testDebugUnitTest :desktop:createDistributable :desktop:packageMsi :desktop:packageNsis :desktop:packagePortableZip :app:assembleRelease --no-daemon
 
-# Launch AdzanNotif Desktop in dev mode
-.\gradlew.bat :desktop:run
-
-# Run desktop verification harnesses (live WinRT toast/audio, live OSM/Nominatim/GPS, and screenshots)
-.\gradlew.bat :desktop:run --args="--verify-live"
-.\gradlew.bat :desktop:run --args="--verify-location-online"
-.\gradlew.bat :desktop:run --args="--render-screenshots=desktop/build/verification/screenshots"
-
-# Build Windows release packages (standalone image, MSI, NSIS setup .exe, and portable ZIP)
-.\gradlew.bat :desktop:createDistributable :desktop:packageMsi :desktop:packageNsis :desktop:packagePortableZip
+# Pure-Swift iOS Domain XCTest Suite (Swift 6.4.2 on Windows / Swift 5.9+ on macOS)
+swift test --package-path iosApp/Packages/AdzanNotifDomain
 ```
 
 ```bash
-# Ubuntu end-to-end verification, Xvfb screenshot render, live D-Bus/audio/map check, .deb & .AppImage build
+# Ubuntu Linux End-to-End Verification & Packaging (verified in WSL Ubuntu 22.04)
 ./scripts/verify.sh
 
-# Individual Linux packaging tasks
-./gradlew :desktop:packageDeb   # Outputs desktop/build/compose/linux-binaries/main/deb/adzanotif-desktop_2.3.2_amd64.deb
+# macOS Verification & .dmg Packaging (run on macOS with Xcode CLI Tools + JDK 21)
+./scripts/verify-macos.sh --package
 
-# Run generated AppImage (or add --appimage-extract-and-run if FUSE is unavailable)
-./desktop/build/compose/linux-binaries/main/appimage/adzanotif-desktop-2.3.2-x86_64.AppImage
-
-# Other desktop OS builds (run on respective host OS)
-./gradlew :desktop:packageDmg   # macOS
-
-# Android debug APK & lint
-./gradlew :app:lintDebug :app:assembleDebug
+# iOS Xcode Simulator Build & XCTest Suite (run on macOS with Xcode 15/16+)
+./scripts/verify-ios.sh
 ```
+
+> **Host Caveat**: Release binaries for **Windows**, **Ubuntu Linux** (via WSL 22.04), and **Android** were compiled, tested, and hashed directly in this release environment. **macOS (`.dmg`)** and **iOS (`.ipa` / Simulator UI tests)** require a macOS Xcode runner and therefore ship cleanly source-tested via SwiftPM (`AdzanNotifDomain`) and headless Skiko (`--os=macos`) renders pending macOS CI/device execution.
 
 ---
 
 ## Privacy & Security
 
-- **On-Device Prayer & Sky Calculations**: Prayer schedules, Qibla bearings, star positions, and Hijri dates are computed locally with zero calls to third-party prayer APIs.
-- **Minimal Network Scope (Desktop Map Only)**: On Android, `AndroidManifest.xml` declares no `INTERNET` permission. On Desktop (`:desktop`), outbound HTTPS requests occur only to `tile.openstreetmap.org` and `nominatim.openstreetmap.org` when using the interactive map or searching neighborhoods (for example, `Terban, Yogyakarta`). No external prayer API or telemetry is contacted.
-- **OS Location Permissions & Local Storage**: Windows (`Windows.Devices.Geolocation.Geolocator`) and Ubuntu (`org.freedesktop.GeoClue2` with XDG Desktop Portal `org.freedesktop.portal.Location` fallback via `python3-gi`) are queried only when clicking **Use My Location**. On Ubuntu, enable **Settings -> Privacy -> Location Services** if access is denied. Confirmed coordinates, settings, and cached map tiles stay locally under `$XDG_CONFIG_HOME/adzannotif/config.json` (`~/.config/adzannotif/`) and `$XDG_DATA_HOME/adzannotif/` (`~/.local/share/adzannotif/`) on Linux, or `%APPDATA%\AdzanNotif\state.json` on Windows.
-- **Android Local Hardening**: Hardware-backed Keystore AES-256-GCM encryption, signature pinning / integrity verification (`AppSecurityVerifier`), R8 minification, and cleartext traffic disabled (`android:usesCleartextTraffic="false"`).
+- **On-Device Prayer & Sky Calculations**: Prayer schedules, Qibla bearings, star positions, and Hijri dates compute locally with zero calls to external prayer APIs or analytics trackers.
+- **Minimal Network Scope**:
+  - **Android (`:app`)**: `AndroidManifest.xml` declares no `INTERNET` permission.
+  - **iOS (`iosApp/`)**: Uses Apple CoreLocation and MapKit interactively when searching neighborhoods; offline fallback relies on persisted App Group snapshots and 98 bundled cities.
+  - **Desktop (`:desktop`)**: Outbound HTTPS connects strictly to `tile.openstreetmap.org` and `nominatim.openstreetmap.org` during map pan/search, with LRU disk caching offline.
+- **OS Location Storage**: Confirmed coordinates and preferences remain local (`UserDefaults(suiteName: "group.com.adzannotif.app")` on iOS; `%APPDATA%\AdzanNotif\state.json` on Windows; `$XDG_CONFIG_HOME/adzannotif/config.json` on Linux; `~/Library/Application Support/AdzanNotif/config.json` on macOS).
 
 ---
 

@@ -74,6 +74,11 @@ docs/*.md
 docs/**/*.md
 **/docs/*.md
 **/docs/**/*.md
+!docs/ARCHITECTURE.md
 scratch/
 scratch/**
 *.log
+
+# SwiftPM build artifacts
+iosApp/**/.build/
+**/.swiftpm/
