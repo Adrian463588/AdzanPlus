@@ -31,6 +31,8 @@ data class WidgetGeometry(
     val visible: Boolean = false,
     val alwaysOnTop: Boolean = true,
     val compactMode: Boolean = false,
+    val opacity: Float = 1.0f,
+    val locked: Boolean = false,
 )
 
 @Serializable
@@ -58,6 +60,7 @@ data class DesktopAppPreferences(
     val savedLocations: List<SharedLocationInfo> = listOf(OfflineCityCatalog.defaultCity()),
     val profileRevision: Long = 1L,
     val audioVolumePercent: Int = 85,
+    val audioMuted: Boolean = false,
     val missedGraceMinutes: Int = 15,
     val minimizeToTrayOnClose: Boolean = true,
     val launchAtLogin: Boolean = false,
@@ -104,6 +107,7 @@ object BoundsSanitizer {
 
 class DesktopPreferencesStore(
     private val filePath: Path = defaultStatePath(),
+    private val legacyFallbackPath: Path? = defaultLegacyStatePath(),
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -113,11 +117,13 @@ class DesktopPreferencesStore(
     private val lock = Any()
 
     fun load(): DesktopAppPreferences = synchronized(lock) {
-        if (!Files.exists(filePath)) {
-            return DesktopAppPreferences()
+        val targetPath = when {
+            Files.exists(filePath) -> filePath
+            legacyFallbackPath != null && Files.exists(legacyFallbackPath) -> legacyFallbackPath
+            else -> return DesktopAppPreferences()
         }
         return runCatching {
-            val raw = Files.readString(filePath)
+            val raw = Files.readString(targetPath)
             json.decodeFromString<DesktopAppPreferences>(raw)
         }.getOrElse {
             DesktopAppPreferences()
@@ -157,7 +163,25 @@ class DesktopPreferencesStore(
         private val WIN_PATH_REGEX = Regex("""[A-Za-z]:\\[^\s]+""")
         private val UNIX_PATH_REGEX = Regex("""/(?:Users|home|var|tmp|opt)/[^\s]+""")
 
-        fun defaultDataDir(): Path {
+        fun linuxConfigDir(
+            xdgConfigHome: String? = System.getenv("XDG_CONFIG_HOME"),
+            userHome: String = System.getProperty("user.home"),
+        ): Path {
+            val base = xdgConfigHome?.takeIf { it.isNotBlank() }?.let { Paths.get(it) }
+                ?: Paths.get(userHome, ".config")
+            return base.resolve("adzannotif")
+        }
+
+        fun linuxDataDir(
+            xdgDataHome: String? = System.getenv("XDG_DATA_HOME"),
+            userHome: String = System.getProperty("user.home"),
+        ): Path {
+            val base = xdgDataHome?.takeIf { it.isNotBlank() }?.let { Paths.get(it) }
+                ?: Paths.get(userHome, ".local", "share")
+            return base.resolve("adzannotif")
+        }
+
+        fun defaultConfigDir(): Path {
             val os = System.getProperty("os.name").lowercase(Locale.ROOT)
             val home = System.getProperty("user.home")
             return when {
@@ -166,13 +190,36 @@ class DesktopPreferencesStore(
                     if (appData != null) Paths.get(appData, "AdzanNotif") else Paths.get(home, "AppData", "Roaming", "AdzanNotif")
                 }
                 os.contains("mac") -> Paths.get(home, "Library", "Application Support", "AdzanNotif")
-                else -> {
-                    val xdg = System.getenv("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }
-                    if (xdg != null) Paths.get(xdg, "adzanotif") else Paths.get(home, ".config", "adzanotif")
-                }
+                else -> linuxConfigDir(userHome = home)
             }
         }
 
-        fun defaultStatePath(): Path = defaultDataDir().resolve("state.json")
+        fun defaultDataDir(): Path {
+            val os = System.getProperty("os.name").lowercase(Locale.ROOT)
+            val home = System.getProperty("user.home")
+            return when {
+                os.contains("win") -> defaultConfigDir()
+                os.contains("mac") -> defaultConfigDir()
+                else -> linuxDataDir(userHome = home)
+            }
+        }
+
+        fun defaultStatePath(): Path {
+            val os = System.getProperty("os.name").lowercase(Locale.ROOT)
+            return if (!os.contains("win") && !os.contains("mac")) {
+                defaultConfigDir().resolve("config.json")
+            } else {
+                defaultConfigDir().resolve("state.json")
+            }
+        }
+
+        fun defaultLegacyStatePath(): Path? {
+            val os = System.getProperty("os.name").lowercase(Locale.ROOT)
+            if (os.contains("win") || os.contains("mac")) return null
+            val home = System.getProperty("user.home")
+            val xdg = System.getenv("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }
+            val base = if (xdg != null) Paths.get(xdg) else Paths.get(home, ".config")
+            return base.resolve("adzanotif").resolve("state.json")
+        }
     }
 }

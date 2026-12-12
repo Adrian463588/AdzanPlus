@@ -173,12 +173,13 @@ class WindowsAndCrossOsAdaptersTest {
         val linuxOk = LinuxNotifier(
             commandRunner = { cmd ->
                 captured.add(cmd)
-                Result.success(0 to "")
+                if (cmd.first() == "gdbus") Result.failure(java.io.IOException("gdbus skipped"))
+                else Result.success(0 to "")
             },
         )
         val preRes = linuxOk.sendNotification("p1", "10 minutes until Asr", "Yogyakarta", isAlarm = false)
         assertTrue(preRes is NotificationDispatchResult.Delivered)
-        assertTrue("--urgency=normal" in captured.single())
+        assertTrue("--urgency=normal" in captured.last())
 
         val alarmRes = linuxOk.sendNotification("p2", "Maghrib", "17:51", isAlarm = true)
         assertTrue(alarmRes is NotificationDispatchResult.Delivered)

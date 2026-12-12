@@ -184,7 +184,7 @@ object DesktopVerificationRunner {
             ) {
                 DesktopMainShell(
                     state = snapshotState,
-                    os = DesktopOs.WINDOWS,
+                    os = platform.os,
                     controller = controller,
                     clock = fixedClock,
                 )

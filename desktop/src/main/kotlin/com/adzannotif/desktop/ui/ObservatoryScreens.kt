@@ -166,11 +166,10 @@ private fun ObservatoryOverviewContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = sun?.let { DesktopStrings.solarPhaseLabel(it.currentPhase, lang) } ?: "--",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = DesktopColors.AstroGoldenHour,
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SolarPhasePill(
+                        phaseName = sun?.currentPhase ?: "",
+                        lang = lang,
                     )
                     Text(
                         text = if (isId)
@@ -318,6 +317,37 @@ private fun ObservatoryOverviewContent(
             }
         }
 
+        // Quick Navigation Tiles to Observatory Sub-Views
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val quickTiles = listOf(
+                Triple(ObservatorySubTab.SUN_DETAIL, if (isId) "Kurva Matahari" else "Sun & Twilight Arc", if (isId) "Golden Hour & senja" else "24h curve & scrubber") to DesktopColors.AstroSunAmber,
+                Triple(ObservatorySubTab.MOON_DETAIL, if (isId) "Fase & Orbit Bulan" else "Moon & 30-Day Cycle", if (isId) "Iluminasi, jarak & terbit" else "Terminator orb & orbit") to DesktopColors.AstroMoonGold,
+                Triple(ObservatorySubTab.STAR_MAP, if (isId) "Peta Bintang 2D" else "2D Polar Star Map", if (isId) "500 bintang & 40 rasi" else "Zoom, pan & time slider") to DesktopColors.AstroStarWhite,
+                Triple(ObservatorySubTab.HIJRI_CALENDAR, if (isId) "Kalender Hijriah" else "Dual Hijri Calendar", if (isId) "Umm al-Qura & jadwal" else "Prayer dots & moon phases") to DesktopColors.AstroBlueHour,
+            )
+            quickTiles.forEach { (triple, accent) ->
+                val (subTab, tileTitle, tileSub) = triple
+                Surface(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp),
+                    color = DesktopColors.AstroSurface,
+                    border = BorderStroke(1.dp, DesktopColors.AstroBorder),
+                    onClick = { controller.selectObservatorySubTab(subTab) },
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(tileTitle, style = MaterialTheme.typography.titleMedium, color = accent, fontWeight = FontWeight.SemiBold)
+                        Text(tileSub, style = MaterialTheme.typography.labelMedium, color = DesktopColors.AstroMuted)
+                    }
+                }
+            }
+        }
+
         // Upcoming sky events + Star Map quick preview
         ObservatorySurfaceCard(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -407,8 +437,32 @@ private fun SunDetailContent(
             SolarArcCanvas(
                 samples = curve,
                 selectedIndex = selectedIndex,
-                modifier = Modifier.fillMaxWidth().height(230.dp),
+                modifier = Modifier.fillMaxWidth().height(240.dp),
             )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = if (isId) "Azimut Terbit: ${sun.azimuthAtRise?.let { "%.0f° (%s)".format(it, UiFormatters.cardinalDirection(it)) } ?: "--"}"
+                    else "Rise Azimuth: ${sun.azimuthAtRise?.let { "%.0f° (%s)".format(it, UiFormatters.cardinalDirection(it)) } ?: "--"}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = DesktopColors.AstroGoldenHour,
+                )
+                Text(
+                    text = if (isId) "Tengah Hari: ${UiFormatters.formatClockHm(sun.noonMillis, tz)}"
+                    else "Solar Noon: ${UiFormatters.formatClockHm(sun.noonMillis, tz)}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = DesktopColors.AstroStarWhite,
+                )
+                Text(
+                    text = if (isId) "Azimut Terbenam: ${sun.azimuthAtSet?.let { "%.0f° (%s)".format(it, UiFormatters.cardinalDirection(it)) } ?: "--"}"
+                    else "Set Azimuth: ${sun.azimuthAtSet?.let { "%.0f° (%s)".format(it, UiFormatters.cardinalDirection(it)) } ?: "--"}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = DesktopColors.AstroBlueHour,
+                )
+            }
 
             if (curve.isNotEmpty()) {
                 Slider(
@@ -518,8 +572,18 @@ private fun MoonDetailContent(state: DesktopUiState) {
                         color = DesktopColors.AstroStarWhite,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        AstroStatBlock(if (isId) "Terbit Berikutnya" else "Next Rise", UiFormatters.formatClockHm(moon.nextRiseMillis ?: moon.riseMillis, tz), DesktopColors.AstroMoonGold)
-                        AstroStatBlock(if (isId) "Terbenam" else "Moonset", UiFormatters.formatClockHm(moon.setMillis, tz), DesktopColors.AstroStarWhite)
+                        AstroStatBlock(
+                            if (isId) "Terbit Berikutnya" else "Next Rise",
+                            "${UiFormatters.formatClockHm(moon.nextRiseMillis ?: moon.riseMillis, tz)}" +
+                                (moon.azimuthAtRise?.let { " (%.0f°)".format(it) } ?: ""),
+                            DesktopColors.AstroMoonGold,
+                        )
+                        AstroStatBlock(
+                            if (isId) "Terbenam" else "Moonset",
+                            "${UiFormatters.formatClockHm(moon.setMillis, tz)}" +
+                                (moon.azimuthAtSet?.let { " (%.0f°)".format(it) } ?: ""),
+                            DesktopColors.AstroStarWhite,
+                        )
                         AstroStatBlock("Transit", UiFormatters.formatClockHm(moon.transitMillis, tz), DesktopColors.AstroStarWhite)
                         AstroStatBlock(if (isId) "Jarak" else "Distance", "${"%,.0f".format(moon.distanceKm)} km", DesktopColors.AstroMuted)
                     }
@@ -671,12 +735,32 @@ fun SolarArcCanvas(
         val h = size.height
         val horizonY = h * 0.56f
 
-        // Night below horizon tint
+        // Layered twilight/Golden/Blue Hour band background beneath horizon
         drawRect(
-            color = Color(0xFF07101F),
+            color = DesktopColors.AstroBackgroundDeep,
             topLeft = Offset(0f, horizonY),
             size = Size(w, h - horizonY),
         )
+        if (samples.size >= 2) {
+            val stepW = w / samples.size.toFloat()
+            samples.forEachIndexed { idx, sample ->
+                val bandColor = when {
+                    sample.altitude >= 6.0 -> Color(0xFF17273D)
+                    sample.altitude >= -4.0 -> DesktopColors.AstroGoldenHour.copy(alpha = 0.28f)
+                    sample.altitude >= -6.0 -> DesktopColors.AstroBlueHour.copy(alpha = 0.30f)
+                    sample.altitude >= -12.0 -> DesktopColors.AstroTwilightNautical.copy(alpha = 0.35f)
+                    sample.altitude >= -18.0 -> DesktopColors.AstroTwilightAstro.copy(alpha = 0.45f)
+                    else -> Color.Transparent
+                }
+                if (bandColor != Color.Transparent) {
+                    drawRect(
+                        color = bandColor,
+                        topLeft = Offset(idx * stepW, horizonY),
+                        size = Size(stepW + 1f, h - horizonY),
+                    )
+                }
+            }
+        }
         // Horizon line (0 deg)
         drawLine(
             color = DesktopColors.AstroHorizon,
@@ -684,13 +768,20 @@ fun SolarArcCanvas(
             end = Offset(w, horizonY),
             strokeWidth = 2f,
         )
-        // Golden hour +6 deg dashed guide
+        // Golden hour +6 deg and Blue hour -4/-6 deg guides
         val goldenY = horizonY - (6f / 90f) * (h * 0.48f)
+        val blueY = horizonY - (-4f / 90f) * (h * 0.48f)
         drawLine(
-            color = DesktopColors.AstroGoldenHour.copy(alpha = 0.4f),
+            color = DesktopColors.AstroGoldenHour.copy(alpha = 0.45f),
             start = Offset(0f, goldenY),
             end = Offset(w, goldenY),
             strokeWidth = 1.2f,
+        )
+        drawLine(
+            color = DesktopColors.AstroBlueHour.copy(alpha = 0.4f),
+            start = Offset(0f, blueY),
+            end = Offset(w, blueY),
+            strokeWidth = 1.1f,
         )
 
         if (samples.size < 2) return@Canvas
@@ -775,6 +866,35 @@ fun MoonPhaseCanvas(
                 )
             }
         }
+    }
+}
+
+@Composable
+fun SolarPhasePill(
+    phaseName: String,
+    lang: AppLanguage,
+) {
+    val (bg, fg) = when (phaseName) {
+        "Golden Hour" -> DesktopColors.AstroGoldenHour to Color(0xFF1F1400)
+        "Blue Hour" -> DesktopColors.AstroBlueHour to Color.White
+        "Day" -> Color(0xFFFFFDE7) to Color(0xFF1F1C14)
+        "Civil Twilight" -> DesktopColors.AstroTwilightCivil to Color(0xFF0A1424)
+        "Nautical Twilight" -> DesktopColors.AstroTwilightNautical to Color.White
+        "Astronomical Twilight" -> DesktopColors.AstroTwilightAstro to Color.White
+        else -> DesktopColors.AstroBackgroundMid to DesktopColors.AstroStarWhite
+    }
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = bg,
+        border = BorderStroke(1.dp, DesktopColors.AstroBorder),
+    ) {
+        Text(
+            text = DesktopStrings.solarPhaseLabel(phaseName, lang),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = fg,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+        )
     }
 }
 

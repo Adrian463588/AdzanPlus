@@ -1,13 +1,20 @@
 package com.adzannotif.desktop.platform
 
+import com.adzannotif.core.prayer.Prayer
 import com.adzannotif.desktop.application.DesktopAppController
+import com.adzannotif.desktop.application.DesktopTab
 import com.adzannotif.desktop.application.DesktopUiState
+import com.adzannotif.desktop.application.ObservatorySubTab
+import com.adzannotif.desktop.platform.linux.LinuxAppIndicatorBridge
+import com.adzannotif.desktop.platform.linux.TrayMenuSnapshot
 import com.adzannotif.desktop.ui.DesktopStrings
 import com.adzannotif.desktop.ui.UiFormatters
+import com.adzannotif.shared.domain.AppLanguage
 import java.awt.Color
 import java.awt.EventQueue
 import java.awt.Graphics2D
 import java.awt.Image
+import java.awt.Menu
 import java.awt.MenuItem
 import java.awt.PopupMenu
 import java.awt.SystemTray
@@ -16,26 +23,43 @@ import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
 /**
- * Native OS System Tray host (Windows Notification Area / macOS Menu Bar / Linux SNI)
- * also doubling as a clean fallback notifier when native toast registration is unavailable.
+ * Native OS System Tray host (Ubuntu Ayatana AppIndicator / Windows Notification Area /
+ * macOS Menu Bar) doubling as a fallback notifier when native OS notification bridges fail.
  */
 class DesktopTrayHost {
     private var trayIcon: TrayIcon? = null
+    private var linuxBridge: LinuxAppIndicatorBridge? = null
     private var controller: DesktopAppController? = null
 
     private var summaryItem = MenuItem("AdzanNotif Desktop")
-    private var openItem = MenuItem("Open AdzanNotif Window")
+    private var scheduleMenu = Menu("Today's Schedule")
+    private var openItem = MenuItem("Open Main Dashboard")
+    private var openObservatoryItem = MenuItem("Open Astronomy Observatory")
     private var stopAdhanItem = MenuItem("Stop Active Adhan")
+    private var muteItem = MenuItem("Mute Adhan Audio")
     private var prayerWidgetItem = MenuItem("Toggle Prayer Widget")
     private var compactWidgetItem = MenuItem("Toggle Compact Widget Mode")
     private var moonWidgetItem = MenuItem("Toggle Moon Widget")
     private var sunWidgetItem = MenuItem("Toggle Sun Widget")
     private var pauseItem = MenuItem("Pause Alerts")
-    private var testAlertItem = MenuItem("Send Test Alert")
+    private var testAlertItem = MenuItem("Send Test Notification")
+    private var settingsItem = MenuItem("Settings")
     private var quitItem = MenuItem("Quit AdzanNotif")
+
+    val isActive: Boolean
+        get() = (linuxBridge?.isActive == true) || (trayIcon != null)
 
     fun install(appController: DesktopAppController, onOpenWindow: () -> Unit) {
         this.controller = appController
+
+        if (DesktopOs.detect() == DesktopOs.LINUX) {
+            val bridge = LinuxAppIndicatorBridge()
+            if (bridge.start(appController, onOpenWindow)) {
+                linuxBridge = bridge
+                return
+            }
+        }
+
         if (!SystemTray.isSupported()) return
 
         EventQueue.invokeLater {
@@ -45,29 +69,45 @@ class DesktopTrayHost {
 
             summaryItem.isEnabled = false
             openItem.addActionListener { onOpenWindow() }
+            openObservatoryItem.addActionListener {
+                appController.selectObservatorySubTab(ObservatorySubTab.OVERVIEW)
+                onOpenWindow()
+            }
             stopAdhanItem.addActionListener { appController.stopActiveAdhan() }
+            muteItem.addActionListener { appController.toggleAudioMuted() }
             prayerWidgetItem.addActionListener { appController.togglePrayerWidget() }
             compactWidgetItem.addActionListener { appController.togglePrayerWidgetCompact() }
             moonWidgetItem.addActionListener { appController.toggleMoonWidget() }
             sunWidgetItem.addActionListener { appController.toggleSunWidget() }
             pauseItem.addActionListener { appController.togglePauseAlerts() }
             testAlertItem.addActionListener { appController.sendTestNotification() }
+            settingsItem.addActionListener {
+                appController.selectTab(DesktopTab.SETTINGS)
+                onOpenWindow()
+            }
             quitItem.addActionListener { appController.quitApplication() }
 
-            val menu = PopupMenu().apply {
-                add(summaryItem)
-                addSeparator()
-                add(openItem)
-                add(stopAdhanItem)
-                addSeparator()
+            val widgetsMenu = Menu("Desktop Widgets").apply {
                 add(prayerWidgetItem)
                 add(compactWidgetItem)
                 add(moonWidgetItem)
                 add(sunWidgetItem)
+            }
+
+            val menu = PopupMenu().apply {
+                add(summaryItem)
+                add(scheduleMenu)
                 addSeparator()
+                add(openItem)
+                add(openObservatoryItem)
+                add(widgetsMenu)
+                addSeparator()
+                add(muteItem)
+                add(stopAdhanItem)
                 add(pauseItem)
                 add(testAlertItem)
                 addSeparator()
+                add(settingsItem)
                 add(quitItem)
             }
 
@@ -83,24 +123,70 @@ class DesktopTrayHost {
     }
 
     fun updateState(state: DesktopUiState) {
-        val icon = trayIcon ?: return
         val loc = state.preferences.userSettings.selectedLocation
         val lang = state.preferences.userSettings.language
+        val tz = loc?.timeZoneId ?: "UTC"
         val nextName = state.nextPrayer?.let { DesktopStrings.prayerName(it, lang) } ?: "AdzanNotif"
-        val nextTime = UiFormatters.formatInstantHm(state.nextPrayerInstant, loc?.timeZoneId ?: "UTC")
+        val nextTime = UiFormatters.formatInstantHm(state.nextPrayerInstant, tz)
         val paused = state.preferences.alarmSettings.alertsPaused
         val playing = state.schedulerSnapshot.activeAlert?.isPlayingAudio == true
+        val muted = state.preferences.audioMuted
 
+        val nowMs = System.currentTimeMillis()
+        val remainingMin = state.nextPrayerInstant?.let {
+            ((it.toEpochMilliseconds() - nowMs) / 60_000L).coerceAtLeast(0L)
+        }
+        val countdownHint = remainingMin?.let { mins ->
+            val h = mins / 60L
+            val m = mins % 60L
+            " (-%02d:%02d)".format(h, m)
+        } ?: ""
+
+        val summaryText = if (loc == null) {
+            if (lang == AppLanguage.INDONESIAN) "Pilih kota untuk memulai jadwal" else "Select a city to start schedule"
+        } else {
+            "$nextName $nextTime$countdownHint • ${loc.name}"
+        }
+
+        val scheduleRows = state.todaySchedule?.let { sched ->
+            listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA).map { p ->
+                "${DesktopStrings.prayerName(p, lang)} — ${UiFormatters.formatInstantHm(sched.getInstantForPrayer(p), tz)}"
+            }
+        } ?: emptyList()
+
+        linuxBridge?.let { bridge ->
+            if (bridge.isActive) {
+                bridge.update(
+                    TrayMenuSnapshot(
+                        topBarLabel = if (loc == null) "AdzanNotif" else "$nextName $nextTime$countdownHint",
+                        summaryText = summaryText,
+                        scheduleLines = scheduleRows,
+                        prayerWidgetVisible = state.preferences.prayerWidget.visible,
+                        compactMode = state.preferences.prayerWidget.compactMode,
+                        moonWidgetVisible = state.preferences.moonWidget.visible,
+                        sunWidgetVisible = state.preferences.sunWidget.visible,
+                        audioMuted = muted,
+                        isPlayingAudio = playing,
+                        alertsPaused = paused,
+                    ),
+                )
+            }
+        }
+
+        val icon = trayIcon ?: return
         EventQueue.invokeLater {
-            val summaryText = if (loc == null) "Select a city to start schedule"
-            else "$nextName at $nextTime — ${loc.name}"
             summaryItem.label = summaryText
             icon.toolTip = "AdzanNotif: $summaryText"
             stopAdhanItem.isEnabled = playing
-            prayerWidgetItem.label = if (state.preferences.prayerWidget.visible) "Hide Prayer Widget" else "Show Prayer Widget"
-            moonWidgetItem.label = if (state.preferences.moonWidget.visible) "Hide Moon Widget" else "Show Moon Widget"
-            sunWidgetItem.label = if (state.preferences.sunWidget.visible) "Hide Sun Widget" else "Show Sun Widget"
+            muteItem.label = if (muted) "Unmute Adhan Audio" else "Mute Adhan Audio"
+            prayerWidgetItem.label = if (state.preferences.prayerWidget.visible) "✓ Prayer Widget" else "Show Prayer Widget"
+            moonWidgetItem.label = if (state.preferences.moonWidget.visible) "✓ Moon Widget" else "Show Moon Widget"
+            sunWidgetItem.label = if (state.preferences.sunWidget.visible) "✓ Sun Widget" else "Show Sun Widget"
             pauseItem.label = if (paused) "Resume Alerts" else "Pause Alerts"
+            scheduleMenu.removeAll()
+            scheduleRows.forEach { line ->
+                scheduleMenu.add(MenuItem(line).apply { isEnabled = false })
+            }
         }
     }
 
@@ -113,6 +199,8 @@ class DesktopTrayHost {
     }
 
     fun uninstall() {
+        linuxBridge?.stop()
+        linuxBridge = null
         val icon = trayIcon ?: return
         EventQueue.invokeLater {
             runCatching { SystemTray.getSystemTray().remove(icon) }

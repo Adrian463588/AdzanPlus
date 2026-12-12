@@ -27,10 +27,12 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Button
@@ -63,8 +65,15 @@ import com.adzannotif.desktop.application.DesktopAppController
 import com.adzannotif.desktop.application.DesktopTab
 import com.adzannotif.desktop.application.DesktopUiState
 import com.adzannotif.desktop.application.ObservatorySubTab
+import com.adzannotif.desktop.data.DesktopPreferencesStore
+import com.adzannotif.desktop.data.ScheduleExporter
 import com.adzannotif.shared.domain.AppLanguage
 import com.adzannotif.shared.domain.SharedAdhanSoundType
+import java.awt.Desktop
+import java.awt.FileDialog
+import java.awt.Frame
+import java.nio.file.Files
+import java.nio.file.Paths
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -590,7 +599,70 @@ fun MonthlyScheduleScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = {
+                        val methodLabel = DesktopStrings.methodLabel(state.preferences.userSettings.calculationMethod, lang)
+                        val csv = ScheduleExporter.toCsv(
+                            location = location,
+                            methodLabel = methodLabel,
+                            year = state.scheduleYear,
+                            month = state.scheduleMonth,
+                            records = state.monthlySchedule,
+                            lang = lang,
+                        )
+                        val saved = saveScheduleTextFile(
+                            defaultName = "adzanotif-schedule-${state.scheduleYear}-%02d.csv".format(state.scheduleMonth),
+                            content = csv,
+                        )
+                        if (saved != null) {
+                            controller.showStatusNotice(if (isId) "Jadwal CSV disimpan ke $saved" else "Saved CSV schedule to $saved")
+                        }
+                    }) {
+                        Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("CSV")
+                    }
+                    OutlinedButton(onClick = {
+                        val methodLabel = DesktopStrings.methodLabel(state.preferences.userSettings.calculationMethod, lang)
+                        val html = ScheduleExporter.toPrintableHtml(
+                            location = location,
+                            methodLabel = methodLabel,
+                            year = state.scheduleYear,
+                            month = state.scheduleMonth,
+                            records = state.monthlySchedule,
+                            lang = lang,
+                        )
+                        val outDir = DesktopPreferencesStore.defaultDataDir()
+                        val htmlPath = outDir.resolve("schedule-${state.scheduleYear}-%02d.html".format(state.scheduleMonth))
+                        runCatching {
+                            Files.createDirectories(outDir)
+                            Files.writeString(htmlPath, html)
+                            val opened = runCatching {
+                                if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                                    Desktop.getDesktop().browse(htmlPath.toUri())
+                                    true
+                                } else {
+                                    ProcessBuilder("xdg-open", htmlPath.toAbsolutePath().toString()).start()
+                                    true
+                                }
+                            }.getOrElse {
+                                runCatching {
+                                    ProcessBuilder("xdg-open", htmlPath.toAbsolutePath().toString()).start()
+                                    true
+                                }.getOrDefault(false)
+                            }
+                            val msg = if (opened) {
+                                if (isId) "Membuka tampilan cetak jadwal: $htmlPath" else "Opened printable timetable: $htmlPath"
+                            } else {
+                                if (isId) "Jadwal HTML disimpan di $htmlPath" else "Saved printable timetable at $htmlPath"
+                            }
+                            controller.showStatusNotice(msg)
+                        }
+                    }) {
+                        Icon(Icons.Rounded.Print, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isId) "Cetak" else "Print")
+                    }
                     OutlinedButton(onClick = { controller.changeScheduleMonth(-1) }) {
                         Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month")
                     }
@@ -829,4 +901,16 @@ fun QiblaCompassCanvas(
         drawCircle(color = accent, radius = radius * 0.09f, center = tip)
         drawCircle(color = primary, radius = radius * 0.06f, center = center)
     }
+}
+
+private fun saveScheduleTextFile(defaultName: String, content: String): String? {
+    val dialog = FileDialog(null as Frame?, "Export Monthly Prayer Schedule", FileDialog.SAVE).apply {
+        file = defaultName
+        isVisible = true
+    }
+    val dir = dialog.directory ?: return null
+    val name = dialog.file ?: return null
+    val target = Paths.get(dir, name)
+    Files.writeString(target, content)
+    return target.toAbsolutePath().toString()
 }

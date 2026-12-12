@@ -24,7 +24,9 @@ class DesktopPreferencesStoreTest {
                 selectedLocation = OfflineCityCatalog.allCities.first { it.id == "id_jakarta" },
             ),
             audioVolumePercent = 75,
+            audioMuted = true,
             launchAtLogin = true,
+            prayerWidget = initial.prayerWidget.copy(opacity = 0.85f, locked = true),
             deliveredKeys = setOf("2026-12-12_ADHAN_FAJR_r1"),
         )
         store.save(updated)
@@ -33,8 +35,41 @@ class DesktopPreferencesStoreTest {
         assertEquals(AppLanguage.INDONESIAN, reloaded.userSettings.language)
         assertEquals("id_jakarta", reloaded.userSettings.selectedLocation?.id)
         assertEquals(75, reloaded.audioVolumePercent)
+        assertTrue(reloaded.audioMuted)
+        assertEquals(0.85f, reloaded.prayerWidget.opacity)
+        assertTrue(reloaded.prayerWidget.locked)
         assertTrue(reloaded.launchAtLogin)
         assertTrue("2026-12-12_ADHAN_FAJR_r1" in reloaded.deliveredKeys)
+    }
+
+    @Test
+    fun resolvesLinuxXdgConfigAndDataDirectoriesAndMigratesLegacyState() {
+        val tempHome = Files.createTempDirectory("adzanotif-xdg-test")
+        val legacyDir = tempHome.resolve(".config").resolve("adzanotif")
+        Files.createDirectories(legacyDir)
+        val legacyStore = DesktopPreferencesStore(legacyDir.resolve("state.json"))
+        val saved = legacyStore.load().copy(audioVolumePercent = 62)
+        legacyStore.save(saved)
+
+        val cfgDir = DesktopPreferencesStore.linuxConfigDir(
+            xdgConfigHome = tempHome.resolve(".custom-config").toString(),
+            userHome = tempHome.toString(),
+        )
+        val dataDir = DesktopPreferencesStore.linuxDataDir(
+            xdgDataHome = tempHome.resolve(".custom-data").toString(),
+            userHome = tempHome.toString(),
+        )
+        assertTrue(cfgDir.endsWith("adzannotif"))
+        assertTrue(dataDir.endsWith("adzannotif"))
+
+        val xdgDefaultCfg = DesktopPreferencesStore.linuxConfigDir(xdgConfigHome = null, userHome = tempHome.toString())
+        assertEquals(tempHome.resolve(".config").resolve("adzannotif"), xdgDefaultCfg)
+        val targetConfigFile = xdgDefaultCfg.resolve("config.json")
+        val migratedStore = DesktopPreferencesStore(
+            filePath = targetConfigFile,
+            legacyFallbackPath = legacyDir.resolve("state.json"),
+        )
+        assertEquals(62, migratedStore.load().audioVolumePercent)
     }
 
     @Test

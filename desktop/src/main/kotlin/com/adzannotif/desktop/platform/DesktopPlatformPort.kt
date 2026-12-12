@@ -29,6 +29,7 @@ interface DesktopNotifier {
     fun ensureRegistered(): Result<Unit>
     fun sendNotification(id: String, title: String, body: String, isAlarm: Boolean): NotificationDispatchResult
     fun backendName(): String
+    fun setActionHandler(handler: (String) -> Unit) {}
 }
 
 interface DesktopAudioPlayer {
@@ -60,6 +61,7 @@ data class DesktopPlatformBundle(
 object DesktopPlatformFactory {
     fun create(
         trayFallback: ((String, String) -> Boolean)? = null,
+        onNotificationAction: ((String) -> Unit)? = null,
     ): DesktopPlatformBundle {
         val os = DesktopOs.detect()
         val jvmAudio = JvmAudioPlayer()
@@ -80,10 +82,10 @@ object DesktopPlatformFactory {
             )
             DesktopOs.LINUX -> DesktopPlatformBundle(
                 os = os,
-                notifier = LinuxNotifier(trayFallback = trayFallback),
+                notifier = LinuxNotifier(trayFallback = trayFallback, actionHandler = onNotificationAction),
                 audioPlayer = LinuxAudioPlayer(jvmAudio),
                 autostart = LinuxAutostart(),
-                systemMonitor = PollingClockJumpMonitor(),
+                systemMonitor = LinuxSystemEventMonitor(),
             )
         }
     }

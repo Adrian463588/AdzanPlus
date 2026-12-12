@@ -224,13 +224,60 @@ private fun LocationAndMethodSection(
     DesktopSurfaceCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeading(title = if (isId) "Metode Perhitungan & Bahasa" else "Calculation Method & Language")
 
-        val availableMethods = CalculationMethod.entries.filter { it != CalculationMethod.CUSTOM }
+        val availableMethods = CalculationMethod.entries
         DropdownSettingRow(
             label = if (isId) "Metode Hisab" else "Calculation Method",
             currentLabel = DesktopStrings.methodLabel(u.calculationMethod, lang),
             options = availableMethods.map { it to DesktopStrings.methodLabel(it, lang) },
             onSelect = controller::setCalculationMethod,
         )
+        if (u.calculationMethod == CalculationMethod.CUSTOM) {
+            var fajrInput by remember(u.customFajrAngle) { mutableStateOf(u.customFajrAngle.toString()) }
+            var ishaInput by remember(u.customIshaAngle) { mutableStateOf(u.customIshaAngle.toString()) }
+            var intervalInput by remember(u.customIshaInterval) { mutableStateOf(u.customIshaInterval.toString()) }
+            var maghribInput by remember(u.customMaghribAngle) { mutableStateOf(u.customMaghribAngle.toString()) }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = fajrInput,
+                    onValueChange = { fajrInput = it },
+                    label = { Text("Fajr (°)") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = ishaInput,
+                    onValueChange = { ishaInput = it },
+                    label = { Text("Isha (°)") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = intervalInput,
+                    onValueChange = { intervalInput = it },
+                    label = { Text("Isha Min") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    value = maghribInput,
+                    onValueChange = { maghribInput = it },
+                    label = { Text("Maghrib (°)") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            OutlinedButton(onClick = {
+                val f = fajrInput.toDoubleOrNull() ?: u.customFajrAngle
+                val i = ishaInput.toDoubleOrNull() ?: u.customIshaAngle
+                val iv = intervalInput.toIntOrNull() ?: u.customIshaInterval
+                val m = maghribInput.toDoubleOrNull() ?: u.customMaghribAngle
+                controller.setCustomCalculationParams(f, i, iv, m)
+                controller.showStatusNotice(if (isId) "Sudut hisab kustom diterapkan" else "Custom calculation parameters saved")
+            }) {
+                Text(if (isId) "Terapkan Sudut Kustom" else "Apply Custom Parameters")
+            }
+        }
         DropdownSettingRow(
             label = "Madhab (Asr)",
             currentLabel = DesktopStrings.madhabLabel(u.madhab, lang),
@@ -430,6 +477,13 @@ private fun AdhanAudioSection(
     val isId = lang == AppLanguage.INDONESIAN
 
     DesktopSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+        ToggleRow(
+            label = if (isId) "Bisukan Semua Suara Adzan" else "Mute All Adhan Audio",
+            checked = state.preferences.audioMuted,
+        ) {
+            controller.toggleAudioMuted(it)
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
         SectionHeading(
             title = if (isId) "Volume Pemutaran Adzan" else "Adhan Playback Volume",
             subtitle = "${state.preferences.audioVolumePercent}%",
@@ -536,6 +590,31 @@ private fun WidgetsAndSystemSection(
         }
         ToggleRow(if (isId) "Tampilkan Widget Matahari" else "Show Solar Widget", state.preferences.sunWidget.visible) {
             controller.toggleSunWidget(it)
+        }
+        DropdownSettingRow(
+            label = if (isId) "Opasitas Widget" else "Widget Opacity",
+            currentLabel = "${(state.preferences.prayerWidget.opacity * 100).roundToInt()}%",
+            options = listOf(1.0f to "100%", 0.85f to "85%", 0.70f to "70%"),
+            onSelect = { alpha ->
+                controller.setWidgetOpacity("prayer", alpha)
+                controller.setWidgetOpacity("moon", alpha)
+                controller.setWidgetOpacity("sun", alpha)
+            },
+        )
+        ToggleRow(if (isId) "Kunci Posisi Widget" else "Lock Floating Widget Positions", state.preferences.prayerWidget.locked) {
+            controller.toggleWidgetLocked("prayer")
+            controller.toggleWidgetLocked("moon")
+            controller.toggleWidgetLocked("sun")
+        }
+        if (osName.contains("Ubuntu")) {
+            Text(
+                text = if (isId)
+                    "Catatan Wayland/X11: Pada sesi Wayland GNOME ketat, penempatan koordinat jendela oleh aplikasi dibatasi kompositor; gunakan seret bilah judul atau klik kanan widget."
+                else
+                    "Wayland/X11 note: Strict Wayland compositors manage initial window placement automatically; drag the widget header or right-click to adjust.",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
         ToggleRow(if (isId) "Perkecil ke Tray saat Ditutup" else "Minimize to System Tray on Close", state.preferences.minimizeToTrayOnClose) {
@@ -827,7 +906,7 @@ private fun pickLocalAudioFile(): String? {
     val dialog = FileDialog(null as Frame?, "Select Adhan Audio File", FileDialog.LOAD).apply {
         filenameFilter = FilenameFilter { _, name ->
             val lower = name.lowercase()
-            lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".au") || lower.endsWith(".aiff")
+            lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg") || lower.endsWith(".flac") || lower.endsWith(".au") || lower.endsWith(".aiff")
         }
         isVisible = true
     }

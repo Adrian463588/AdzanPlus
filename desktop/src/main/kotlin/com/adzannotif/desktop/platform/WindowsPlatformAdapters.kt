@@ -56,6 +56,7 @@ class WindowsToastNotifier(
     @Volatile
     private var registered = false
 
+    @Synchronized
     override fun ensureRegistered(): Result<Unit> {
         if (registered) return Result.success(Unit)
         return runCatching {

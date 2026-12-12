@@ -18,6 +18,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.datetime.Clock
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -136,7 +142,12 @@ class DiscreteAlertScheduler(
         store.save(updatedPrefs)
 
         scheduledFuture?.cancel(false)
-        val nextWake = result.nextWakeAtEpochMillis
+        val midnightRolloverMillis = runCatching {
+            val tz = TimeZone.of(location.timeZoneId)
+            val tomorrow = now.toLocalDateTime(tz).date.plus(DatePeriod(days = 1))
+            tomorrow.atTime(0, 1).toInstant(tz).toEpochMilliseconds()
+        }.getOrNull()
+        val nextWake = listOfNotNull(result.nextWakeAtEpochMillis, midnightRolloverMillis).minOrNull()
         if (nextWake != null) {
             val delayMs = (nextWake - nowMillis).coerceAtLeast(250L)
             scheduledFuture = executor.schedule(
@@ -191,7 +202,7 @@ class DiscreteAlertScheduler(
         }
         diag.add(DiagnosticEntry(clock.now().toEpochMilliseconds(), "TEST_NOTIFY", store.redactForDiagnostics(summary)))
         store.save(prefs.copy(diagnostics = diag))
-        if (res is NotificationDispatchResult.Delivered) {
+        if (res is NotificationDispatchResult.Delivered && !prefs.audioMuted) {
             audioPlayer.playChime(prefs.audioVolumePercent)
         }
         onStateChanged()
@@ -243,7 +254,8 @@ class DiscreteAlertScheduler(
     ): NotificationDispatchResult {
         delivered.add(event.idempotencyKey)
         val isAdhan = event.kind == PlannedEventKind.ADHAN
-        val wantsAudio = !event.suppressAudioBecauseStale &&
+        val wantsAudio = !prefs.audioMuted &&
+            !event.suppressAudioBecauseStale &&
             event.soundType != SharedAdhanSoundType.SILENT
         val dispatchResult = notifier.sendNotification(
             id = event.idempotencyKey,

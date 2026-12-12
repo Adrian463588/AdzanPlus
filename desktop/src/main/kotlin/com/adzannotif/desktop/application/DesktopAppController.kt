@@ -156,7 +156,12 @@ class DesktopAppController(
             calendarMonth = today.monthNumber,
         )
 
-        platform.notifier.ensureRegistered()
+        Thread({
+            platform.notifier.ensureRegistered()
+        }, "adzan-notifier-reg").apply {
+            isDaemon = true
+            start()
+        }
         platform.systemMonitor.start { reason ->
             scheduler.reconcile(reason)
         }
@@ -260,6 +265,25 @@ class DesktopAppController(
     fun setCalculationMethod(method: CalculationMethod) {
         mutatePreferences(bumpRevision = true, reconcileReason = "method-changed") { prefs ->
             prefs.copy(userSettings = prefs.userSettings.copy(calculationMethod = method))
+        }
+    }
+
+    fun setCustomCalculationParams(
+        fajrAngle: Double,
+        ishaAngle: Double,
+        ishaInterval: Int,
+        maghribAngle: Double = 0.0,
+    ) {
+        mutatePreferences(bumpRevision = true, reconcileReason = "custom-method-changed") { prefs ->
+            prefs.copy(
+                userSettings = prefs.userSettings.copy(
+                    calculationMethod = CalculationMethod.CUSTOM,
+                    customFajrAngle = fajrAngle.coerceIn(10.0, 24.0),
+                    customIshaAngle = ishaAngle.coerceIn(0.0, 24.0),
+                    customIshaInterval = ishaInterval.coerceIn(0, 150),
+                    customMaghribAngle = maghribAngle.coerceIn(0.0, 12.0),
+                ),
+            )
         }
     }
 
@@ -372,6 +396,16 @@ class DesktopAppController(
         }
     }
 
+    fun toggleAudioMuted(muted: Boolean? = null) {
+        mutatePreferences(bumpRevision = false) { prefs ->
+            val target = muted ?: !prefs.audioMuted
+            if (target) {
+                platform.audioPlayer.stop()
+            }
+            prefs.copy(audioMuted = target)
+        }
+    }
+
     fun setMissedGraceMinutes(minutes: Int) {
         mutatePreferences(bumpRevision = false) { prefs ->
             prefs.copy(missedGraceMinutes = minutes.coerceIn(1, 120))
@@ -420,6 +454,44 @@ class DesktopAppController(
         mutatePreferences(bumpRevision = false) { prefs ->
             prefs.copy(prayerWidget = prefs.prayerWidget.copy(alwaysOnTop = !prefs.prayerWidget.alwaysOnTop))
         }
+    }
+
+    fun toggleWidgetAlwaysOnTop(kind: String) {
+        mutatePreferences(bumpRevision = false) { prefs ->
+            when (kind) {
+                "prayer" -> prefs.copy(prayerWidget = prefs.prayerWidget.copy(alwaysOnTop = !prefs.prayerWidget.alwaysOnTop))
+                "moon" -> prefs.copy(moonWidget = prefs.moonWidget.copy(alwaysOnTop = !prefs.moonWidget.alwaysOnTop))
+                "sun" -> prefs.copy(sunWidget = prefs.sunWidget.copy(alwaysOnTop = !prefs.sunWidget.alwaysOnTop))
+                else -> prefs
+            }
+        }
+    }
+
+    fun toggleWidgetLocked(kind: String) {
+        mutatePreferences(bumpRevision = false) { prefs ->
+            when (kind) {
+                "prayer" -> prefs.copy(prayerWidget = prefs.prayerWidget.copy(locked = !prefs.prayerWidget.locked))
+                "moon" -> prefs.copy(moonWidget = prefs.moonWidget.copy(locked = !prefs.moonWidget.locked))
+                "sun" -> prefs.copy(sunWidget = prefs.sunWidget.copy(locked = !prefs.sunWidget.locked))
+                else -> prefs
+            }
+        }
+    }
+
+    fun setWidgetOpacity(kind: String, opacity: Float) {
+        val clamped = opacity.coerceIn(0.45f, 1.0f)
+        mutatePreferences(bumpRevision = false) { prefs ->
+            when (kind) {
+                "prayer" -> prefs.copy(prayerWidget = prefs.prayerWidget.copy(opacity = clamped))
+                "moon" -> prefs.copy(moonWidget = prefs.moonWidget.copy(opacity = clamped))
+                "sun" -> prefs.copy(sunWidget = prefs.sunWidget.copy(opacity = clamped))
+                else -> prefs
+            }
+        }
+    }
+
+    fun showStatusNotice(message: String) {
+        _uiState.value = _uiState.value.copy(statusNotice = message)
     }
 
     fun toggleMoonWidget(visible: Boolean? = null) {

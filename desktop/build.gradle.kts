@@ -87,6 +87,9 @@ compose.desktop {
                 packageName = "adzanotif-desktop"
                 debMaintainer = "AdzanNotif <noreply@adzannotif.local>"
                 menuGroup = "Utility"
+                appCategory = "Utility"
+                shortcut = true
+                debPackageVersion = "2.3.0"
                 iconFile.set(project.file("src/main/resources/icons/app_icon.png"))
             }
         }

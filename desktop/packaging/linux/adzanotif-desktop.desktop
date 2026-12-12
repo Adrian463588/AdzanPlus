@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=AdzanNotif Desktop
+GenericName=Prayer Times & Astronomy Observatory
+Comment=Offline prayer times, Adhan reminders, desktop widgets, and Celestial Observatory
+Exec=AdzanNotif %U
+Icon=adzanotif-desktop
+Terminal=false
+Categories=Utility;
+StartupNotify=true
+StartupWMClass=com-adzannotif-desktop-MainKt
+Keywords=Adhan;Prayer;Salah;Qibla;Astronomy;Hijri;Islam;
+X-AppImage-Version=2.3.0

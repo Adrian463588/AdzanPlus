@@ -20,6 +20,7 @@ import androidx.compose.ui.window.rememberWindowState
 import com.adzannotif.desktop.application.DesktopAppController
 import com.adzannotif.desktop.application.DesktopTab
 import com.adzannotif.desktop.data.DesktopPreferencesStore
+import com.adzannotif.desktop.platform.DesktopOs
 import com.adzannotif.desktop.platform.DesktopPlatformFactory
 import com.adzannotif.desktop.platform.DesktopTrayHost
 import com.adzannotif.desktop.ui.DesktopMainShell
@@ -49,12 +50,25 @@ fun main(args: Array<String>) {
     }
 
     val startMinimized = args.any { it == "--minimized" }
+    if (DesktopOs.detect() == DesktopOs.WINDOWS && System.getProperty("skiko.renderApi") == null) {
+        // Avoids Direct3D device creation stalls on hybrid-GPU Windows laptops and keeps transparent widget alpha intact.
+        System.setProperty("skiko.renderApi", "SOFTWARE")
+    }
     val guard = acquireSingleInstanceOrFocusExisting(DesktopPreferencesStore.defaultDataDir())
         ?: exitProcess(0)
 
     val trayHost = DesktopTrayHost()
+    var controllerRef: DesktopAppController? = null
     val platform = DesktopPlatformFactory.create(
         trayFallback = { title, body -> trayHost.showBalloon(title, body) },
+        onNotificationAction = { actionKey ->
+            val ctrl = controllerRef ?: return@create
+            when (actionKey) {
+                "stop" -> ctrl.stopActiveAdhan()
+                "snooze" -> ctrl.snoozeActiveAdhan(10)
+                "open" -> ctrl.setMainWindowVisible(true)
+            }
+        },
     )
     val store = DesktopPreferencesStore()
 
@@ -69,7 +83,7 @@ fun main(args: Array<String>) {
                     exitApplication()
                 },
                 onStateSyncedToTray = { updated -> trayHost.updateState(updated) },
-            )
+            ).also { controllerRef = it }
         }
 
         DisposableEffect(Unit) {
@@ -100,7 +114,7 @@ fun main(args: Array<String>) {
         Window(
             visible = state.isMainWindowVisible,
             onCloseRequest = {
-                if (state.preferences.minimizeToTrayOnClose && java.awt.SystemTray.isSupported()) {
+                if (state.preferences.minimizeToTrayOnClose && trayHost.isActive) {
                     controller.setMainWindowVisible(false)
                 } else {
                     controller.quitApplication()
@@ -127,10 +141,19 @@ fun main(args: Array<String>) {
                     ev.isCtrlPressed && ev.key == Key.Four -> { controller.selectTab(DesktopTab.OBSERVATORY); true }
                     ev.isCtrlPressed && ev.key == Key.Five -> { controller.selectTab(DesktopTab.HIJRI_CALENDAR); true }
                     ev.isCtrlPressed && ev.key == Key.Six -> { controller.selectTab(DesktopTab.SETTINGS); true }
+                    ev.isCtrlPressed && ev.key == Key.Comma -> { controller.selectTab(DesktopTab.SETTINGS); true }
+                    ev.isCtrlPressed && ev.key == Key.W && trayHost.isActive -> { controller.setMainWindowVisible(false); true }
+                    ev.isCtrlPressed && ev.key == Key.Q -> { controller.quitApplication(); true }
                     else -> false
                 }
             },
         ) {
+            LaunchedEffect(window) {
+                val icons = loadMultiResWindowIcons()
+                if (icons.isNotEmpty()) {
+                    window.iconImages = icons
+                }
+            }
             DesktopMainShell(
                 state = state,
                 os = platform.os,
@@ -154,6 +177,15 @@ private fun loadWindowIconPainter(): BitmapPainter? {
     return runCatching {
         BitmapPainter(Image.makeFromEncoded(bytes).toComposeImageBitmap())
     }.getOrNull()
+}
+
+private fun loadMultiResWindowIcons(): List<java.awt.Image> {
+    val cl = Thread.currentThread().contextClassLoader
+    return listOf(16, 32, 48, 64, 128, 256).mapNotNull { size ->
+        cl.getResourceAsStream("icons/app_icon_$size.png")?.use { stream ->
+            runCatching { javax.imageio.ImageIO.read(stream) }.getOrNull()
+        }
+    }
 }
 
 private class SingleInstanceGuard(

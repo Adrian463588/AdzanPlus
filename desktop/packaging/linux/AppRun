@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+HERE="$(dirname "$(readlink -f "$0")")"
+export ADZANOTIF_EXEC="$HERE/usr/bin/AdzanNotif"
+exec "$HERE/usr/bin/AdzanNotif" "$@"

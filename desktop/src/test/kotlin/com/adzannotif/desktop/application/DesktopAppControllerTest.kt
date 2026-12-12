@@ -166,6 +166,21 @@ class DesktopAppControllerTest {
         controller.saveCustomCoordinates("Bandung Observatory", -6.9175, 107.6191, 768.0, "Asia/Jakarta")
         assertEquals("Bandung Observatory", controller.uiState.value.preferences.userSettings.selectedLocation?.name)
 
+        // Test mute, custom calculation params, and widget lock/opacity controls
+        controller.toggleAudioMuted(true)
+        assertTrue(controller.uiState.value.preferences.audioMuted)
+        controller.toggleAudioMuted(false)
+        assertFalse(controller.uiState.value.preferences.audioMuted)
+
+        controller.setWidgetOpacity("prayer", 0.85f)
+        controller.toggleWidgetLocked("prayer")
+        assertEquals(0.85f, controller.uiState.value.preferences.prayerWidget.opacity)
+        assertTrue(controller.uiState.value.preferences.prayerWidget.locked)
+
+        controller.setCustomCalculationParams(16.0, 16.0, 0, 0.0)
+        assertEquals(CalculationMethod.CUSTOM, controller.uiState.value.preferences.userSettings.calculationMethod)
+        assertEquals(16.0, controller.uiState.value.preferences.userSettings.customFajrAngle)
+
         controller.shutdown()
     }
 }
