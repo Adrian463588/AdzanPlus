@@ -1,0 +1,621 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D4C8679BF57691FCB507BCDA /* AdzanAppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38CB673E84CD63609B7E886 /* AdzanAppStore.swift */; };
+		B8D70DE0FA996F426DD7D7AC /* AdzanNotifApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5DE99ED61F47F9C21143877 /* AdzanNotifApp.swift */; };
+		B544C05086B6D9E8ECC96E80 /* AdhanAudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C763F52F3FA95CDFBC92F4 /* AdhanAudioService.swift */; };
+		025F35ADD3FC2017B4AEBB72 /* BackgroundRefreshService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D75B1C99E316E09A98EBC81C /* BackgroundRefreshService.swift */; };
+		F4E178D72799C589E826FD4C /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF41F5E03CFA9B9230DF92FF /* LocationService.swift */; };
+		D08C0C5D14495232831E56B8 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99EDC4EF83E25D123D7855FA /* NotificationScheduler.swift */; };
+		67E0859667F09EA98896C25A /* AdzanStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522ABC8DB50B6452F7917C67 /* AdzanStrings.swift */; };
+		141C48948D74F722C8FAA4A0 /* AdzanTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C315B80C10A832E27A3BC9F8 /* AdzanTheme.swift */; };
+		2560487151D34E60993DE5B3 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A2970AC68385E5DA9E206A9 /* HomeView.swift */; };
+		882E400BF2A4AAB28B029F9D /* LocationPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AC16B228E34433B2D64762D /* LocationPickerSheet.swift */; };
+		792B250DA7BAB4F6C9508FB0 /* HijriCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9ECE575144F5BB62CE6DF26 /* HijriCalendarView.swift */; };
+		AA8B566D3BCA289F6DB63650 /* MoonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F02CC76EA7A2FD76D5CA4D0 /* MoonDetailView.swift */; };
+		1B4E7421884B60B4F693BFA2 /* ObservatoryDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D99A967A474E9F8E90F08E6 /* ObservatoryDashboardView.swift */; };
+		6983E63F411FE45C28FF3220 /* ObservatoryHubView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EAF0FA1A125126C73E62CC7 /* ObservatoryHubView.swift */; };
+		226A559765E0F4D513010F56 /* StarMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF30A8A4D910B27467D8F9B5 /* StarMapView.swift */; };
+		4C6753D53EAD5A8F7ECEBA21 /* SunDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E020CB73C24F01D0A5FE6D67 /* SunDetailView.swift */; };
+		B923276CF2990564B3195FF0 /* QiblaCompassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8352EBBC38D536DB5951496 /* QiblaCompassView.swift */; };
+		02FD3CE98994D179A4E8DFB8 /* RootNavigationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5752CD68364A5B0C8AAB4565 /* RootNavigationView.swift */; };
+		64DB37CC2DAD6BC06DC00C0E /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF5B369374F69EDB42E30D1 /* ScheduleView.swift */; };
+		145A4176D9471977C70C0E3C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9D24A3627E0C83C6DF316EE /* SettingsView.swift */; };
+		12F3131C7F50C38FAB192CA4 /* adhan_alaqsa.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 3C13F5F57B8E0DA62D760811 /* adhan_alaqsa.mp3 */; };
+		09A16459CD768EDB3107F06A /* adhan_alaqsa_notif.caf in Resources */ = {isa = PBXBuildFile; fileRef = B65F452602CEC11669D961BC /* adhan_alaqsa_notif.caf */; };
+		8C72249450E7659CB05703AC /* adhan_egypt.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 54F49C7B07B4CCF050D82DD1 /* adhan_egypt.mp3 */; };
+		754BB636C018E6F776709341 /* adhan_egypt_notif.caf in Resources */ = {isa = PBXBuildFile; fileRef = 34D0E82EB48CB390123624E5 /* adhan_egypt_notif.caf */; };
+		F1D11D3589F43BF2757BCCFF /* adhan_fajr.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = CACED0DDA17423A713071E80 /* adhan_fajr.mp3 */; };
+		207FCB19F86CE0270C5B8EA6 /* adhan_fajr_notif.caf in Resources */ = {isa = PBXBuildFile; fileRef = 41C67E4E537A52526CAC1CA4 /* adhan_fajr_notif.caf */; };
+		612CB208AD7C9138E9313DAF /* adhan_kuwait.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = E7EE8503D3EBDD85A7F4581A /* adhan_kuwait.mp3 */; };
+		CE8990DFA496BAF168F265C0 /* adhan_kuwait_notif.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7CC7C3527A5419F54FC7C8CA /* adhan_kuwait_notif.caf */; };
+		E0EB603EB2A0E6B042CBEDD8 /* adhan_madinah.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BDDFB218B2C2D06DC89BEDF5 /* adhan_madinah.mp3 */; };
+		548995B216E31FE6C622F4EC /* adhan_madinah_notif.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3E8916C47C7BC5F69D988192 /* adhan_madinah_notif.caf */; };
+		45F322A2D9710E5D43CED797 /* adhan_makkah.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 1C46B1042C0C854A88BDBE34 /* adhan_makkah.mp3 */; };
+		2817C128A467858D2B146A33 /* adhan_makkah_notif.caf in Resources */ = {isa = PBXBuildFile; fileRef = 7BA9BEC886C1BE72220C11D0 /* adhan_makkah_notif.caf */; };
+		463E1B1285ABD352EF346E23 /* chime_notif.caf in Resources */ = {isa = PBXBuildFile; fileRef = 89DB28662F0251F7A19E220A /* chime_notif.caf */; };
+		FEAD1F39C341596E68EC4FAA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DCB58BD7D022153EC9B304C0 /* Assets.xcassets */; };
+		C141C9A0F562A62F6CB8D403 /* AdzanNotifWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E46607B4309D1C61FAA2FF5 /* AdzanNotifWidgets.swift */; };
+		7BC10B75526423764775ECE4 /* AdzanNotifIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D196D8302D21414E289B7FC /* AdzanNotifIntegrationTests.swift */; };
+		50B882F9EFDF54CA49CFCF33 /* AdzanNotifWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7CCEF565DF58963E26CD7EB2 /* AdzanNotifWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FF56E8A583D7F5217858641F /* AdzanNotifDomain in Frameworks */ = {isa = PBXBuildFile; productRef = B91B900AA4F009105C8C238B /* AdzanNotifDomain */; };
+		A99D692B49444293E97B0BA9 /* AdzanNotifDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 46112EB2A7FE490F62C24503 /* AdzanNotifDomain */; };
+		FE0C4AA1D2A13EBB80460685 /* AdzanNotifDomain in Frameworks */ = {isa = PBXBuildFile; productRef = FB04FBEA2595A4306150AA46 /* AdzanNotifDomain */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		281DBFCBDE8DC00DE603114C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 544BD629FEAB0111E3D863DB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8FE358705307CBEC232AA3C3;
+			remoteInfo = AdzanNotifWidgets;
+		};
+		51CF54FF65426FB5E7DCD1B9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 544BD629FEAB0111E3D863DB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2E3BC4B5C727829B0ACE53F5;
+			remoteInfo = AdzanNotif;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		57A082725893C2DE0CAD2D08 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				50B882F9EFDF54CA49CFCF33 /* AdzanNotifWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		5DCD6107610A44354B15F1F0 /* AdzanNotif.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AdzanNotif.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7CCEF565DF58963E26CD7EB2 /* AdzanNotifWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AdzanNotifWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3696BA60B1CC6A99179F620 /* AdzanNotifTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AdzanNotifTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A38CB673E84CD63609B7E886 /* AdzanAppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdzanAppStore.swift"; path = "AdzanNotif/App/AdzanAppStore.swift"; sourceTree = "<group>"; };
+		E5DE99ED61F47F9C21143877 /* AdzanNotifApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdzanNotifApp.swift"; path = "AdzanNotif/App/AdzanNotifApp.swift"; sourceTree = "<group>"; };
+		29C763F52F3FA95CDFBC92F4 /* AdhanAudioService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdhanAudioService.swift"; path = "AdzanNotif/Services/AdhanAudioService.swift"; sourceTree = "<group>"; };
+		D75B1C99E316E09A98EBC81C /* BackgroundRefreshService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BackgroundRefreshService.swift"; path = "AdzanNotif/Services/BackgroundRefreshService.swift"; sourceTree = "<group>"; };
+		FF41F5E03CFA9B9230DF92FF /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LocationService.swift"; path = "AdzanNotif/Services/LocationService.swift"; sourceTree = "<group>"; };
+		99EDC4EF83E25D123D7855FA /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NotificationScheduler.swift"; path = "AdzanNotif/Services/NotificationScheduler.swift"; sourceTree = "<group>"; };
+		522ABC8DB50B6452F7917C67 /* AdzanStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdzanStrings.swift"; path = "AdzanNotif/Theme/AdzanStrings.swift"; sourceTree = "<group>"; };
+		C315B80C10A832E27A3BC9F8 /* AdzanTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdzanTheme.swift"; path = "AdzanNotif/Theme/AdzanTheme.swift"; sourceTree = "<group>"; };
+		6A2970AC68385E5DA9E206A9 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HomeView.swift"; path = "AdzanNotif/Views/HomeView.swift"; sourceTree = "<group>"; };
+		5AC16B228E34433B2D64762D /* LocationPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LocationPickerSheet.swift"; path = "AdzanNotif/Views/LocationPickerSheet.swift"; sourceTree = "<group>"; };
+		D9ECE575144F5BB62CE6DF26 /* HijriCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HijriCalendarView.swift"; path = "AdzanNotif/Views/Observatory/HijriCalendarView.swift"; sourceTree = "<group>"; };
+		1F02CC76EA7A2FD76D5CA4D0 /* MoonDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "MoonDetailView.swift"; path = "AdzanNotif/Views/Observatory/MoonDetailView.swift"; sourceTree = "<group>"; };
+		4D99A967A474E9F8E90F08E6 /* ObservatoryDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ObservatoryDashboardView.swift"; path = "AdzanNotif/Views/Observatory/ObservatoryDashboardView.swift"; sourceTree = "<group>"; };
+		2EAF0FA1A125126C73E62CC7 /* ObservatoryHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ObservatoryHubView.swift"; path = "AdzanNotif/Views/Observatory/ObservatoryHubView.swift"; sourceTree = "<group>"; };
+		CF30A8A4D910B27467D8F9B5 /* StarMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "StarMapView.swift"; path = "AdzanNotif/Views/Observatory/StarMapView.swift"; sourceTree = "<group>"; };
+		E020CB73C24F01D0A5FE6D67 /* SunDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SunDetailView.swift"; path = "AdzanNotif/Views/Observatory/SunDetailView.swift"; sourceTree = "<group>"; };
+		A8352EBBC38D536DB5951496 /* QiblaCompassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "QiblaCompassView.swift"; path = "AdzanNotif/Views/QiblaCompassView.swift"; sourceTree = "<group>"; };
+		5752CD68364A5B0C8AAB4565 /* RootNavigationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RootNavigationView.swift"; path = "AdzanNotif/Views/RootNavigationView.swift"; sourceTree = "<group>"; };
+		7DF5B369374F69EDB42E30D1 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ScheduleView.swift"; path = "AdzanNotif/Views/ScheduleView.swift"; sourceTree = "<group>"; };
+		E9D24A3627E0C83C6DF316EE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "AdzanNotif/Views/SettingsView.swift"; sourceTree = "<group>"; };
+		3C13F5F57B8E0DA62D760811 /* adhan_alaqsa.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "adhan_alaqsa.mp3"; path = "AdzanNotif/Resources/Audio/adhan_alaqsa.mp3"; sourceTree = "<group>"; };
+		B65F452602CEC11669D961BC /* adhan_alaqsa_notif.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; name = "adhan_alaqsa_notif.caf"; path = "AdzanNotif/Resources/Audio/adhan_alaqsa_notif.caf"; sourceTree = "<group>"; };
+		54F49C7B07B4CCF050D82DD1 /* adhan_egypt.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "adhan_egypt.mp3"; path = "AdzanNotif/Resources/Audio/adhan_egypt.mp3"; sourceTree = "<group>"; };
+		34D0E82EB48CB390123624E5 /* adhan_egypt_notif.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; name = "adhan_egypt_notif.caf"; path = "AdzanNotif/Resources/Audio/adhan_egypt_notif.caf"; sourceTree = "<group>"; };
+		CACED0DDA17423A713071E80 /* adhan_fajr.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "adhan_fajr.mp3"; path = "AdzanNotif/Resources/Audio/adhan_fajr.mp3"; sourceTree = "<group>"; };
+		41C67E4E537A52526CAC1CA4 /* adhan_fajr_notif.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; name = "adhan_fajr_notif.caf"; path = "AdzanNotif/Resources/Audio/adhan_fajr_notif.caf"; sourceTree = "<group>"; };
+		E7EE8503D3EBDD85A7F4581A /* adhan_kuwait.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "adhan_kuwait.mp3"; path = "AdzanNotif/Resources/Audio/adhan_kuwait.mp3"; sourceTree = "<group>"; };
+		7CC7C3527A5419F54FC7C8CA /* adhan_kuwait_notif.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; name = "adhan_kuwait_notif.caf"; path = "AdzanNotif/Resources/Audio/adhan_kuwait_notif.caf"; sourceTree = "<group>"; };
+		BDDFB218B2C2D06DC89BEDF5 /* adhan_madinah.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "adhan_madinah.mp3"; path = "AdzanNotif/Resources/Audio/adhan_madinah.mp3"; sourceTree = "<group>"; };
+		3E8916C47C7BC5F69D988192 /* adhan_madinah_notif.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; name = "adhan_madinah_notif.caf"; path = "AdzanNotif/Resources/Audio/adhan_madinah_notif.caf"; sourceTree = "<group>"; };
+		1C46B1042C0C854A88BDBE34 /* adhan_makkah.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; name = "adhan_makkah.mp3"; path = "AdzanNotif/Resources/Audio/adhan_makkah.mp3"; sourceTree = "<group>"; };
+		7BA9BEC886C1BE72220C11D0 /* adhan_makkah_notif.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; name = "adhan_makkah_notif.caf"; path = "AdzanNotif/Resources/Audio/adhan_makkah_notif.caf"; sourceTree = "<group>"; };
+		89DB28662F0251F7A19E220A /* chime_notif.caf */ = {isa = PBXFileReference; lastKnownFileType = audio.caf; name = "chime_notif.caf"; path = "AdzanNotif/Resources/Audio/chime_notif.caf"; sourceTree = "<group>"; };
+		DCB58BD7D022153EC9B304C0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = "Assets.xcassets"; path = "AdzanNotif/Resources/Assets.xcassets"; sourceTree = "<group>"; };
+		94D7A5A6D8C81F2258C272D9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "AdzanNotif/Info.plist"; sourceTree = "<group>"; };
+		0FDAC100EEDE12517604D528 /* AdzanNotif.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "AdzanNotif.entitlements"; path = "AdzanNotif/AdzanNotif.entitlements"; sourceTree = "<group>"; };
+		3E46607B4309D1C61FAA2FF5 /* AdzanNotifWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdzanNotifWidgets.swift"; path = "AdzanNotifWidgets/AdzanNotifWidgets.swift"; sourceTree = "<group>"; };
+		6EAFB2F3CF1484CCF8CF5EE8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "AdzanNotifWidgets/Info.plist"; sourceTree = "<group>"; };
+		92A8142EB0C443DEA6301793 /* AdzanNotifWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = "AdzanNotifWidgets.entitlements"; path = "AdzanNotifWidgets/AdzanNotifWidgets.entitlements"; sourceTree = "<group>"; };
+		9D196D8302D21414E289B7FC /* AdzanNotifIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AdzanNotifIntegrationTests.swift"; path = "AdzanNotifTests/AdzanNotifIntegrationTests.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		EBF7C444AA34B16A00FA800C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF56E8A583D7F5217858641F /* AdzanNotifDomain in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6531F2205503E1BA3AF82DD4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A99D692B49444293E97B0BA9 /* AdzanNotifDomain in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B2A733CB9EF4FB622A51E477 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE0C4AA1D2A13EBB80460685 /* AdzanNotifDomain in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		9D0F8F6D2709E354B007F475 = {
+			isa = PBXGroup;
+			children = (
+				30E30CE7AAB548F6B0EAD133 /* AdzanNotif */,
+				062F81F9838744DEB7AD82C3 /* AdzanNotifWidgets */,
+				A5147B17E5A5B5A547BDDB2E /* AdzanNotifTests */,
+				D0E72E68B8A48084EE535660 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D0E72E68B8A48084EE535660 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5DCD6107610A44354B15F1F0 /* AdzanNotif.app */,
+				7CCEF565DF58963E26CD7EB2 /* AdzanNotifWidgets.appex */,
+				E3696BA60B1CC6A99179F620 /* AdzanNotifTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		30E30CE7AAB548F6B0EAD133 /* AdzanNotif */ = {
+			isa = PBXGroup;
+			children = (
+				A38CB673E84CD63609B7E886 /* AdzanAppStore.swift */,
+				E5DE99ED61F47F9C21143877 /* AdzanNotifApp.swift */,
+				29C763F52F3FA95CDFBC92F4 /* AdhanAudioService.swift */,
+				D75B1C99E316E09A98EBC81C /* BackgroundRefreshService.swift */,
+				FF41F5E03CFA9B9230DF92FF /* LocationService.swift */,
+				99EDC4EF83E25D123D7855FA /* NotificationScheduler.swift */,
+				522ABC8DB50B6452F7917C67 /* AdzanStrings.swift */,
+				C315B80C10A832E27A3BC9F8 /* AdzanTheme.swift */,
+				6A2970AC68385E5DA9E206A9 /* HomeView.swift */,
+				5AC16B228E34433B2D64762D /* LocationPickerSheet.swift */,
+				D9ECE575144F5BB62CE6DF26 /* HijriCalendarView.swift */,
+				1F02CC76EA7A2FD76D5CA4D0 /* MoonDetailView.swift */,
+				4D99A967A474E9F8E90F08E6 /* ObservatoryDashboardView.swift */,
+				2EAF0FA1A125126C73E62CC7 /* ObservatoryHubView.swift */,
+				CF30A8A4D910B27467D8F9B5 /* StarMapView.swift */,
+				E020CB73C24F01D0A5FE6D67 /* SunDetailView.swift */,
+				A8352EBBC38D536DB5951496 /* QiblaCompassView.swift */,
+				5752CD68364A5B0C8AAB4565 /* RootNavigationView.swift */,
+				7DF5B369374F69EDB42E30D1 /* ScheduleView.swift */,
+				E9D24A3627E0C83C6DF316EE /* SettingsView.swift */,
+				3C13F5F57B8E0DA62D760811 /* adhan_alaqsa.mp3 */,
+				B65F452602CEC11669D961BC /* adhan_alaqsa_notif.caf */,
+				54F49C7B07B4CCF050D82DD1 /* adhan_egypt.mp3 */,
+				34D0E82EB48CB390123624E5 /* adhan_egypt_notif.caf */,
+				CACED0DDA17423A713071E80 /* adhan_fajr.mp3 */,
+				41C67E4E537A52526CAC1CA4 /* adhan_fajr_notif.caf */,
+				E7EE8503D3EBDD85A7F4581A /* adhan_kuwait.mp3 */,
+				7CC7C3527A5419F54FC7C8CA /* adhan_kuwait_notif.caf */,
+				BDDFB218B2C2D06DC89BEDF5 /* adhan_madinah.mp3 */,
+				3E8916C47C7BC5F69D988192 /* adhan_madinah_notif.caf */,
+				1C46B1042C0C854A88BDBE34 /* adhan_makkah.mp3 */,
+				7BA9BEC886C1BE72220C11D0 /* adhan_makkah_notif.caf */,
+				89DB28662F0251F7A19E220A /* chime_notif.caf */,
+				DCB58BD7D022153EC9B304C0 /* Assets.xcassets */,
+				94D7A5A6D8C81F2258C272D9 /* Info.plist */,
+				0FDAC100EEDE12517604D528 /* AdzanNotif.entitlements */,
+			);
+			name = AdzanNotif;
+			sourceTree = "<group>";
+		};
+		062F81F9838744DEB7AD82C3 /* AdzanNotifWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				3E46607B4309D1C61FAA2FF5 /* AdzanNotifWidgets.swift */,
+				6EAFB2F3CF1484CCF8CF5EE8 /* Info.plist */,
+				92A8142EB0C443DEA6301793 /* AdzanNotifWidgets.entitlements */,
+			);
+			name = AdzanNotifWidgets;
+			sourceTree = "<group>";
+		};
+		A5147B17E5A5B5A547BDDB2E /* AdzanNotifTests */ = {
+			isa = PBXGroup;
+			children = (
+				9D196D8302D21414E289B7FC /* AdzanNotifIntegrationTests.swift */,
+			);
+			name = AdzanNotifTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2E3BC4B5C727829B0ACE53F5 /* AdzanNotif */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BFB7885D76359168797C52CE /* Build configuration list for PBXNativeTarget "AdzanNotif" */;
+			buildPhases = (
+				E59D8460B0F054A61ACB340C /* Sources */,
+				EBF7C444AA34B16A00FA800C /* Frameworks */,
+				EF49C7E8B8C49E1C311AA962 /* Resources */,
+				57A082725893C2DE0CAD2D08 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				ADF3EB24D089E60B3B19D634 /* PBXTargetDependency */,
+			);
+			name = AdzanNotif;
+			packageProductDependencies = (
+				B91B900AA4F009105C8C238B /* AdzanNotifDomain */,
+			);
+			productName = AdzanNotif;
+			productReference = 5DCD6107610A44354B15F1F0 /* AdzanNotif.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8FE358705307CBEC232AA3C3 /* AdzanNotifWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 95A20ACD4F4CCEDB969F0819 /* Build configuration list for PBXNativeTarget "AdzanNotifWidgets" */;
+			buildPhases = (
+				3729D0A07788F0C2AE61E382 /* Sources */,
+				6531F2205503E1BA3AF82DD4 /* Frameworks */,
+				5A70B436A5968808F6405ADE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AdzanNotifWidgets;
+			packageProductDependencies = (
+				46112EB2A7FE490F62C24503 /* AdzanNotifDomain */,
+			);
+			productName = AdzanNotifWidgets;
+			productReference = 7CCEF565DF58963E26CD7EB2 /* AdzanNotifWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		6CDC31E874434C8166D5018B /* AdzanNotifTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDBF44DD7E48939BB4DF4603 /* Build configuration list for PBXNativeTarget "AdzanNotifTests" */;
+			buildPhases = (
+				A651E243731B7D88C7383F4E /* Sources */,
+				B2A733CB9EF4FB622A51E477 /* Frameworks */,
+				5E73619C22846C3C01343FED /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8AB26F55381C798267D9B9C9 /* PBXTargetDependency */,
+			);
+			name = AdzanNotifTests;
+			packageProductDependencies = (
+				FB04FBEA2595A4306150AA46 /* AdzanNotifDomain */,
+			);
+			productName = AdzanNotifTests;
+			productReference = E3696BA60B1CC6A99179F620 /* AdzanNotifTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		544BD629FEAB0111E3D863DB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2E3BC4B5C727829B0ACE53F5 = { CreatedOnToolsVersion = 16.0; };
+					8FE358705307CBEC232AA3C3 = { CreatedOnToolsVersion = 16.0; };
+					6CDC31E874434C8166D5018B = { CreatedOnToolsVersion = 16.0; TestTargetID = 2E3BC4B5C727829B0ACE53F5; };
+				};
+			};
+			buildConfigurationList = 3DFDAAE330E960312541C934 /* Build configuration list for PBXProject "AdzanNotif" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, id, Base);
+			mainGroup = 9D0F8F6D2709E354B007F475;
+			packageReferences = (
+				508C0B6EB3FD0E4D21971AB1 /* XCLocalSwiftPackageReference "Packages/AdzanNotifDomain" */,
+			);
+			productRefGroup = D0E72E68B8A48084EE535660 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2E3BC4B5C727829B0ACE53F5 /* AdzanNotif */,
+				8FE358705307CBEC232AA3C3 /* AdzanNotifWidgets */,
+				6CDC31E874434C8166D5018B /* AdzanNotifTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EF49C7E8B8C49E1C311AA962 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12F3131C7F50C38FAB192CA4 /* adhan_alaqsa.mp3 in Resources */,
+				09A16459CD768EDB3107F06A /* adhan_alaqsa_notif.caf in Resources */,
+				8C72249450E7659CB05703AC /* adhan_egypt.mp3 in Resources */,
+				754BB636C018E6F776709341 /* adhan_egypt_notif.caf in Resources */,
+				F1D11D3589F43BF2757BCCFF /* adhan_fajr.mp3 in Resources */,
+				207FCB19F86CE0270C5B8EA6 /* adhan_fajr_notif.caf in Resources */,
+				612CB208AD7C9138E9313DAF /* adhan_kuwait.mp3 in Resources */,
+				CE8990DFA496BAF168F265C0 /* adhan_kuwait_notif.caf in Resources */,
+				E0EB603EB2A0E6B042CBEDD8 /* adhan_madinah.mp3 in Resources */,
+				548995B216E31FE6C622F4EC /* adhan_madinah_notif.caf in Resources */,
+				45F322A2D9710E5D43CED797 /* adhan_makkah.mp3 in Resources */,
+				2817C128A467858D2B146A33 /* adhan_makkah_notif.caf in Resources */,
+				463E1B1285ABD352EF346E23 /* chime_notif.caf in Resources */,
+				FEAD1F39C341596E68EC4FAA /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A70B436A5968808F6405ADE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E73619C22846C3C01343FED /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E59D8460B0F054A61ACB340C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4C8679BF57691FCB507BCDA /* AdzanAppStore.swift in Sources */,
+				B8D70DE0FA996F426DD7D7AC /* AdzanNotifApp.swift in Sources */,
+				B544C05086B6D9E8ECC96E80 /* AdhanAudioService.swift in Sources */,
+				025F35ADD3FC2017B4AEBB72 /* BackgroundRefreshService.swift in Sources */,
+				F4E178D72799C589E826FD4C /* LocationService.swift in Sources */,
+				D08C0C5D14495232831E56B8 /* NotificationScheduler.swift in Sources */,
+				67E0859667F09EA98896C25A /* AdzanStrings.swift in Sources */,
+				141C48948D74F722C8FAA4A0 /* AdzanTheme.swift in Sources */,
+				2560487151D34E60993DE5B3 /* HomeView.swift in Sources */,
+				882E400BF2A4AAB28B029F9D /* LocationPickerSheet.swift in Sources */,
+				792B250DA7BAB4F6C9508FB0 /* HijriCalendarView.swift in Sources */,
+				AA8B566D3BCA289F6DB63650 /* MoonDetailView.swift in Sources */,
+				1B4E7421884B60B4F693BFA2 /* ObservatoryDashboardView.swift in Sources */,
+				6983E63F411FE45C28FF3220 /* ObservatoryHubView.swift in Sources */,
+				226A559765E0F4D513010F56 /* StarMapView.swift in Sources */,
+				4C6753D53EAD5A8F7ECEBA21 /* SunDetailView.swift in Sources */,
+				B923276CF2990564B3195FF0 /* QiblaCompassView.swift in Sources */,
+				02FD3CE98994D179A4E8DFB8 /* RootNavigationView.swift in Sources */,
+				64DB37CC2DAD6BC06DC00C0E /* ScheduleView.swift in Sources */,
+				145A4176D9471977C70C0E3C /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3729D0A07788F0C2AE61E382 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C141C9A0F562A62F6CB8D403 /* AdzanNotifWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A651E243731B7D88C7383F4E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7BC10B75526423764775ECE4 /* AdzanNotifIntegrationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		ADF3EB24D089E60B3B19D634 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8FE358705307CBEC232AA3C3 /* AdzanNotifWidgets */;
+			targetProxy = 281DBFCBDE8DC00DE603114C /* PBXContainerItemProxy */;
+		};
+		8AB26F55381C798267D9B9C9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2E3BC4B5C727829B0ACE53F5 /* AdzanNotif */;
+			targetProxy = 51CF54FF65426FB5E7DCD1B9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		23BB12D90D77BB81E84E5640 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 2.4.0;
+				CURRENT_PROJECT_VERSION = 1;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		84ECF75F85B5548CFEF7501F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 2.4.0;
+				CURRENT_PROJECT_VERSION = 1;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B6EFB6E28596D55E41BC0C77 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = AdzanNotif/AdzanNotif.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdzanNotif/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.adzannotif.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		D3B69749B4641EAE938B571F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = AdzanNotif/AdzanNotif.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdzanNotif/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.adzannotif.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		DE1DC9B7E1FF95560930CF83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = AdzanNotifWidgets/AdzanNotifWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdzanNotifWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.adzannotif.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		C522BCA499C6D89D1669A16D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = AdzanNotifWidgets/AdzanNotifWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdzanNotifWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.adzannotif.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		8F9900F62C4F1A34CCE7C91D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.adzannotif.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AdzanNotif.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AdzanNotif";
+			};
+			name = Debug;
+		};
+		2A79303AC6A2A52ED179CC9D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.adzannotif.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AdzanNotif.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AdzanNotif";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3DFDAAE330E960312541C934 /* Build configuration list for PBXProject "AdzanNotif" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				23BB12D90D77BB81E84E5640 /* Debug */,
+				84ECF75F85B5548CFEF7501F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BFB7885D76359168797C52CE /* Build configuration list for PBXNativeTarget "AdzanNotif" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B6EFB6E28596D55E41BC0C77 /* Debug */,
+				D3B69749B4641EAE938B571F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		95A20ACD4F4CCEDB969F0819 /* Build configuration list for PBXNativeTarget "AdzanNotifWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DE1DC9B7E1FF95560930CF83 /* Debug */,
+				C522BCA499C6D89D1669A16D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DDBF44DD7E48939BB4DF4603 /* Build configuration list for PBXNativeTarget "AdzanNotifTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8F9900F62C4F1A34CCE7C91D /* Debug */,
+				2A79303AC6A2A52ED179CC9D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		508C0B6EB3FD0E4D21971AB1 /* XCLocalSwiftPackageReference "Packages/AdzanNotifDomain" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AdzanNotifDomain;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B91B900AA4F009105C8C238B /* AdzanNotifDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AdzanNotifDomain;
+		};
+		46112EB2A7FE490F62C24503 /* AdzanNotifDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AdzanNotifDomain;
+		};
+		FB04FBEA2595A4306150AA46 /* AdzanNotifDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AdzanNotifDomain;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 544BD629FEAB0111E3D863DB /* Project object */;
+}
