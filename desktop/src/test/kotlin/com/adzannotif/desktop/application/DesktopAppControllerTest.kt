@@ -181,6 +181,16 @@ class DesktopAppControllerTest {
         assertEquals(CalculationMethod.CUSTOM, controller.uiState.value.preferences.userSettings.calculationMethod)
         assertEquals(16.0, controller.uiState.value.preferences.userSettings.customFajrAngle)
 
+        // Calling setMainWindowVisible(true) repeatedly increments focus nonce so existing instances come to front
+        val nonce0 = controller.uiState.value.windowFocusRequestNonce
+        controller.setMainWindowVisible(true)
+        assertEquals(nonce0 + 1L, controller.uiState.value.windowFocusRequestNonce)
+        controller.setMainWindowVisible(false)
+        assertFalse(controller.uiState.value.isMainWindowVisible)
+        controller.setMainWindowVisible(true)
+        assertTrue(controller.uiState.value.isMainWindowVisible)
+        assertEquals(nonce0 + 2L, controller.uiState.value.windowFocusRequestNonce)
+
         controller.shutdown()
     }
 }

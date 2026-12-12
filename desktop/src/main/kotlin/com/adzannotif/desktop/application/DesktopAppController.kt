@@ -73,6 +73,7 @@ data class DesktopUiState(
     val observatorySubTab: ObservatorySubTab = ObservatorySubTab.OVERVIEW,
     val settingsTab: SettingsSectionTab = SettingsSectionTab.LOCATION_METHOD,
     val isMainWindowVisible: Boolean = true,
+    val windowFocusRequestNonce: Long = 0L,
     val isLocationDialogOpen: Boolean = false,
     val todaySchedule: SharedPrayerTimeRecord? = null,
     val tomorrowSchedule: SharedPrayerTimeRecord? = null,
@@ -180,7 +181,15 @@ class DesktopAppController(
     }
 
     fun setMainWindowVisible(visible: Boolean) {
-        _uiState.value = _uiState.value.copy(isMainWindowVisible = visible)
+        val current = _uiState.value
+        _uiState.value = if (visible) {
+            current.copy(
+                isMainWindowVisible = true,
+                windowFocusRequestNonce = current.windowFocusRequestNonce + 1L,
+            )
+        } else {
+            current.copy(isMainWindowVisible = false)
+        }
     }
 
     fun selectTab(tab: DesktopTab) {
