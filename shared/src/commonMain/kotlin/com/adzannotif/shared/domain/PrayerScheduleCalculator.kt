@@ -17,12 +17,13 @@ object PrayerScheduleCalculator {
         location: SharedLocationInfo,
         settings: SharedUserSettings,
     ): SharedPrayerTimeRecord? {
+        val isCustom = settings.calculationMethod == com.adzannotif.core.prayer.CalculationMethod.CUSTOM
         val params = CalculationParameters(
             method = settings.calculationMethod,
-            fajrAngle = settings.calculationMethod.fajrAngle,
-            ishaAngle = settings.calculationMethod.ishaAngle,
-            ishaInterval = settings.calculationMethod.ishaInterval,
-            maghribAngle = settings.calculationMethod.maghribAngle,
+            fajrAngle = if (isCustom) settings.customFajrAngle else settings.calculationMethod.fajrAngle,
+            ishaAngle = if (isCustom) settings.customIshaAngle else settings.calculationMethod.ishaAngle,
+            ishaInterval = if (isCustom) settings.customIshaInterval else settings.calculationMethod.ishaInterval,
+            maghribAngle = if (isCustom) settings.customMaghribAngle else settings.calculationMethod.maghribAngle,
             madhab = settings.madhab,
             highLatitudeRule = settings.highLatitudeRule,
             prayerAdjustments = settings.toPrayerAdjustments(),

@@ -11,5 +11,6 @@ data class MoonState(
     val ageInDays: Double,
     val distanceKm: Double,
     val isApogee: Boolean,
-    val isPerigee: Boolean
+    val isPerigee: Boolean,
+    val azimuthAtSet: Double? = null
 )

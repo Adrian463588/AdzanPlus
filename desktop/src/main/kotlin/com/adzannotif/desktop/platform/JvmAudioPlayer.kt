@@ -61,15 +61,23 @@ class JvmAudioPlayer : DesktopAudioPlayer {
         }
     }
 
+    fun isOutputSupported(format: AudioFormat = AudioFormat(44100f, 16, 1, true, false)): Boolean =
+        runCatching {
+            AudioSystem.isLineSupported(DataLine.Info(SourceDataLine::class.java, format))
+        }.getOrDefault(false)
+
     override fun playChime(volumePercent: Int): Result<Unit> {
+        val format = AudioFormat(44100f, 16, 1, true, false)
+        if (!isOutputSupported(format)) {
+            return Result.failure(IllegalStateException("JavaSound SourceDataLine unavailable"))
+        }
         stop()
         val token = PlaybackToken()
         activeToken.set(token)
         return runCatching {
             thread(isDaemon = true, name = "adzan-chime") {
-                try {
+                runCatching {
                     val sampleRate = 44100f
-                    val format = AudioFormat(sampleRate, 16, 1, true, false)
                     val line = openLine(format, volumePercent)
                     token.line = line
                     line.start()
@@ -93,9 +101,8 @@ class JvmAudioPlayer : DesktopAudioPlayer {
                     }
                     line.stop()
                     line.close()
-                } finally {
-                    activeToken.compareAndSet(token, null)
                 }
+                activeToken.compareAndSet(token, null)
             }
         }
     }
@@ -120,6 +127,10 @@ class JvmAudioPlayer : DesktopAudioPlayer {
         volumePercent: Int,
         onCompleted: () -> Unit,
     ): Result<Unit> {
+        if (!isOutputSupported()) {
+            runCatching { inputStream.close() }
+            return Result.failure(IllegalStateException("JavaSound SourceDataLine unavailable"))
+        }
         stop()
         val token = PlaybackToken()
         activeToken.set(token)
@@ -170,6 +181,9 @@ class JvmAudioPlayer : DesktopAudioPlayer {
         volumePercent: Int,
         onCompleted: () -> Unit,
     ): Result<Unit> {
+        if (!isOutputSupported()) {
+            return Result.failure(IllegalStateException("JavaSound SourceDataLine unavailable"))
+        }
         stop()
         val token = PlaybackToken()
         activeToken.set(token)

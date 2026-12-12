@@ -10,9 +10,9 @@
    - Automated tests, lint/compile verification, live Windows Toast & audio & widget verification, and Windows packaged distributable (`createDistributable` + `packageMsi`).
 
 2. **Phase 2 — macOS Desktop (Second Priority)**
-   - `MacOsPlatformAdapter`: User notification bridge, `afplay`/JVM Adhan audio, `LaunchAgent` plist autostart, macOS menu bar & non-focus-stealing floating widget flags, `.dmg` packaging configuration.
-   - Automated unit/contract tests for plist generation, notification escaping, and cross-OS parity.
-   - Hardware validation gate documented for macOS runner/device.
+   - FigCraft macOS UI spec & visual exports (`design/specs/desktop-macos-ui.md`, `design/exports/macos/*.png`), monochrome template Menu Bar icon, and `.icns` app icon.
+   - `platform/macos/` + `AdzanMacHelper.swift`: `UNUserNotificationCenter` (`Stop Adhan`, `Snooze 5 min`, `Dismiss`, `timeSensitive`, permission check) + `osascript`/Menu Bar fallback, `NSStatusItem` Menu Bar Extra, CoreAudio `afplay` + bundled cache + `NSOpenPanel`, `NSWorkspace.didWakeNotification` / clock / timezone observers, `CLLocationManager`, `LaunchAgent` `--minimized`, native `apple.laf.useScreenMenuBar` (`⌘` shortcuts), Spaces-compatible `MacOsWindowIntegrator`, `~/Library/Application Support/AdzanNotif/config.json`, `.dmg`/`.app` `Info.plist` config, and `scripts/verify-macos.sh`.
+   - Automated unit/integration tests and headless macOS Compose UI renders verified on Windows; live Swift compile, `UNUserNotificationCenter`, `afplay`, and `packageDmg` packaging execute via `./scripts/verify-macos.sh --package` on macOS hardware.
 
 3. **Phase 3 — Ubuntu Linux Desktop (Third Priority)**
    - `LinuxPlatformAdapter`: `notify-send` / D-Bus notifications, `paplay`/JVM Adhan audio, XDG autostart `.desktop` entry, `.deb` packaging configuration.

@@ -82,9 +82,11 @@ fun DesktopMainShell(
     os: DesktopOs,
     controller: DesktopAppController,
     clock: Clock = Clock.System,
+    titleDragArea: @Composable (@Composable () -> Unit) -> Unit = { content -> content() },
 ) {
     val lang = state.preferences.userSettings.language
     val isId = lang == AppLanguage.INDONESIAN
+    val isMac = os == DesktopOs.MACOS
     var showHelpDialog by remember { mutableStateOf(false) }
 
     // Visible-window ticker: only runs while main window is visible so background CPU stays idle.
@@ -103,13 +105,34 @@ fun DesktopMainShell(
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
         ) {
-            DesktopTopMenuBar(
-                state = state,
-                os = os,
-                isId = isId,
-                controller = controller,
-                onOpenHelp = { showHelpDialog = true },
-            )
+            if (isMac) {
+                titleDragArea {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(28.dp)
+                            .background(MaterialTheme.colorScheme.surface)
+                            .padding(horizontal = 82.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = state.preferences.userSettings.selectedLocation?.let { "AdzanNotif — ${it.name}" } ?: "AdzanNotif",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            } else {
+                DesktopTopMenuBar(
+                    state = state,
+                    os = os,
+                    isId = isId,
+                    controller = controller,
+                    onOpenHelp = { showHelpDialog = true },
+                )
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
 
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -412,13 +435,14 @@ private fun ExpandedDesktopSidebar(
         DesktopOs.WINDOWS -> if (isId) "Windows Desktop • Mesin Lokal" else "Windows Desktop • Local Engine"
         DesktopOs.MACOS -> if (isId) "macOS Desktop • Mesin Lokal" else "macOS Desktop • Local Engine"
     }
+    val cmd = if (os == DesktopOs.MACOS) "⌘" else "Ctrl+"
     val navItems = listOf(
-        Triple(DesktopTab.TODAY, Icons.Rounded.Home, "Ctrl+1"),
-        Triple(DesktopTab.SCHEDULE, Icons.Rounded.TableChart, "Ctrl+2"),
-        Triple(DesktopTab.QIBLA, Icons.Rounded.Explore, "Ctrl+3"),
-        Triple(DesktopTab.OBSERVATORY, Icons.Rounded.NightsStay, "Ctrl+4"),
-        Triple(DesktopTab.HIJRI_CALENDAR, Icons.Rounded.CalendarMonth, "Ctrl+5"),
-        Triple(DesktopTab.SETTINGS, Icons.Rounded.Settings, "Ctrl+6"),
+        Triple(DesktopTab.TODAY, Icons.Rounded.Home, "${cmd}1"),
+        Triple(DesktopTab.SCHEDULE, Icons.Rounded.TableChart, "${cmd}2"),
+        Triple(DesktopTab.QIBLA, Icons.Rounded.Explore, "${cmd}3"),
+        Triple(DesktopTab.OBSERVATORY, Icons.Rounded.NightsStay, "${cmd}4"),
+        Triple(DesktopTab.HIJRI_CALENDAR, Icons.Rounded.CalendarMonth, "${cmd}5"),
+        Triple(DesktopTab.SETTINGS, Icons.Rounded.Settings, "${cmd}6"),
     )
 
     Surface(
@@ -795,13 +819,22 @@ private fun DesktopHelpDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
-                val shortcuts = listOf(
-                    "Ctrl+1 .. Ctrl+6" to (if (isId) "Pindah tab navigasi utama" else "Switch main navigation tabs"),
-                    "Ctrl+," to (if (isId) "Buka Pengaturan" else "Open Settings"),
-                    "Ctrl+W" to (if (isId) "Perkecil ke baki sistem" else "Hide main window to system tray"),
-                    "Ctrl+Q" to (if (isId) "Keluar dari aplikasi" else "Quit application"),
-                    "Esc" to (if (isId) "Tutup dialog atau hentikan audio" else "Close dialog or stop active audio"),
-                )
+                val cmd = if (os == DesktopOs.MACOS) "⌘" else "Ctrl+"
+                val hideDesc = if (os == DesktopOs.MACOS) {
+                    if (isId) "Perkecil ke Menu Bar" else "Close window to Menu Bar"
+                } else {
+                    if (isId) "Perkecil ke baki sistem" else "Hide main window to system tray"
+                }
+                val shortcuts = buildList {
+                    add("${cmd}1 .. ${cmd}6" to (if (isId) "Pindah tab navigasi utama" else "Switch main navigation tabs"))
+                    add("${cmd}," to (if (isId) "Buka Pengaturan" else "Open Settings"))
+                    if (os == DesktopOs.MACOS) {
+                        add("⌘M" to (if (isId) "Perkecil jendela" else "Minimize window"))
+                    }
+                    add("${cmd}W" to hideDesc)
+                    add("${cmd}Q" to (if (isId) "Keluar dari aplikasi" else "Quit AdzanNotif"))
+                    add("Esc" to (if (isId) "Tutup dialog atau hentikan audio" else "Close dialog or stop active audio"))
+                }
                 shortcuts.forEach { (key, desc) ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -818,6 +851,16 @@ private fun DesktopHelpDialog(
                             "Catatan Ubuntu: Pengaturan tersimpan di ~/.config/adzannotif/config.json dan notifikasi dikirim melalui D-Bus org.freedesktop.Notifications."
                         else
                             "Ubuntu integration: Preferences live in ~/.config/adzannotif/config.json and alerts dispatch via D-Bus org.freedesktop.Notifications.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else if (os == DesktopOs.MACOS) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+                    Text(
+                        if (isId)
+                            "Catatan macOS: Pengaturan tersimpan di ~/Library/Application Support/AdzanNotif/config.json, cache di ~/Library/Caches/AdzanNotif/, dan pengingat terhubung ke Notification Center."
+                        else
+                            "macOS integration: Preferences live in ~/Library/Application Support/AdzanNotif/config.json, caches in ~/Library/Caches/AdzanNotif/, and alerts use macOS Notification Center.",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

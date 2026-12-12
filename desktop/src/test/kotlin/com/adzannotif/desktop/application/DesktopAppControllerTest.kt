@@ -318,4 +318,54 @@ class DesktopAppControllerTest {
         assertEquals("Merapi Offline Station", offlineLinux.uiState.value.preferences.userSettings.selectedLocation?.name)
         offlineLinux.shutdown()
     }
+
+    @Test
+    fun macOsControllerResetsWidgetPositionsPersistsStartMinimizedAndQueriesPermission() {
+        val statePath = tempFolder.newFile("macos-ctrl-config.json").toPath()
+        val store = DesktopPreferencesStore(statePath)
+        val fixedClock = object : Clock {
+            override fun now(): Instant = Instant.parse("2026-12-12T10:30:00Z")
+        }
+        var capturedMinimized: Boolean? = null
+        val autostart = object : DesktopAutostart {
+            var enabled = false
+            override fun isEnabled(): Boolean = enabled
+            override fun setEnabled(enabled: Boolean): Result<Unit> {
+                this.enabled = enabled
+                return Result.success(Unit)
+            }
+            override fun setEnabled(enabled: Boolean, startMinimized: Boolean): Result<Unit> {
+                this.enabled = enabled
+                capturedMinimized = startMinimized
+                return Result.success(Unit)
+            }
+        }
+        val controller = DesktopAppController(
+            store = store,
+            platform = DesktopPlatformBundle(
+                os = DesktopOs.MACOS,
+                notifier = FakeNotifier(),
+                audioPlayer = FakeAudioPlayer(),
+                autostart = autostart,
+                systemMonitor = FakeMonitor(),
+            ),
+            clock = fixedClock,
+        )
+        controller.start()
+        controller.updateWidgetGeometry("prayer", controller.uiState.value.preferences.prayerWidget.copy(x = 920, y = 480))
+        controller.resetWidgetPositions()
+        assertEquals(40, controller.uiState.value.preferences.prayerWidget.x)
+        assertEquals(64, controller.uiState.value.preferences.prayerWidget.y)
+
+        controller.setStartMinimizedAtLogin(true)
+        controller.setLaunchAtLogin(true)
+        assertTrue(store.load().startMinimizedAtLogin)
+        assertEquals(true, capturedMinimized)
+
+        assertEquals(
+            com.adzannotif.desktop.platform.NotificationPermissionStatus.GRANTED,
+            controller.notificationPermissionStatus(),
+        )
+        controller.shutdown()
+    }
 }

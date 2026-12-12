@@ -25,11 +25,21 @@ sealed interface NotificationDispatchResult {
     data class Failed(val reason: String) : NotificationDispatchResult
 }
 
+enum class NotificationPermissionStatus {
+    GRANTED,
+    NOT_DETERMINED,
+    DENIED,
+    UNAVAILABLE,
+}
+
 interface DesktopNotifier {
     fun ensureRegistered(): Result<Unit>
     fun sendNotification(id: String, title: String, body: String, isAlarm: Boolean): NotificationDispatchResult
     fun backendName(): String
     fun setActionHandler(handler: (String) -> Unit) {}
+    fun permissionStatus(): NotificationPermissionStatus = NotificationPermissionStatus.GRANTED
+    fun requestPermission(): NotificationPermissionStatus = permissionStatus()
+    fun openSystemNotificationSettings(): Boolean = false
 }
 
 interface DesktopAudioPlayer {
@@ -43,6 +53,7 @@ interface DesktopAudioPlayer {
 interface DesktopAutostart {
     fun isEnabled(): Boolean
     fun setEnabled(enabled: Boolean): Result<Unit>
+    fun setEnabled(enabled: Boolean, startMinimized: Boolean): Result<Unit> = setEnabled(enabled)
 }
 
 interface DesktopSystemEventMonitor {
@@ -102,11 +113,14 @@ object DesktopPlatformFactory {
             )
             DesktopOs.MACOS -> DesktopPlatformBundle(
                 os = os,
-                notifier = MacOsNotifier(trayFallback = trayFallback),
-                audioPlayer = MacOsAudioPlayer(jvmAudio),
-                autostart = MacOsAutostart(),
-                systemMonitor = PollingClockJumpMonitor(),
-                locationProvider = UnsupportedLocationProvider("Native GPS auto-detect is currently enabled on Windows. Pick a point on the map or choose an offline city."),
+                notifier = com.adzannotif.desktop.platform.macos.MacOsNotifier(
+                    trayFallback = trayFallback,
+                    actionHandler = onNotificationAction,
+                ),
+                audioPlayer = com.adzannotif.desktop.platform.macos.MacOsAudioPlayer(jvmAudio),
+                autostart = com.adzannotif.desktop.platform.macos.MacOsAutostart(),
+                systemMonitor = com.adzannotif.desktop.platform.macos.MacOsSystemEventMonitor(),
+                locationProvider = com.adzannotif.desktop.platform.macos.MacOsLocationProvider(),
             )
             DesktopOs.LINUX -> DesktopPlatformBundle(
                 os = os,

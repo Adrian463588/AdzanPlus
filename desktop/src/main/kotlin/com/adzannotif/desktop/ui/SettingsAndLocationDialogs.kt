@@ -52,6 +52,8 @@ import com.adzannotif.core.prayer.CalculationMethod
 import com.adzannotif.core.prayer.HighLatitudeRule
 import com.adzannotif.core.prayer.Madhab
 import com.adzannotif.core.prayer.Prayer
+import com.adzannotif.desktop.platform.NotificationPermissionStatus
+import com.adzannotif.desktop.platform.macos.MacOsHelperBridge
 import com.adzannotif.desktop.application.DesktopAppController
 import com.adzannotif.desktop.application.DesktopUiState
 import com.adzannotif.desktop.application.SettingsSectionTab
@@ -431,7 +433,7 @@ private fun PrayersAndRemindersSection(
                             ) {
                                 Text(
                                     text = cfg.customAudioPath?.let { "Custom: ${java.io.File(it).name}" }
-                                        ?: (if (isId) "File audio lokal kustom (opsional)" else "Optional local MP3/WAV override"),
+                                        ?: (if (isId) "File audio lokal kustom (opsional)" else "Custom audio (.mp3, .m4a, .wav)"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -565,9 +567,16 @@ private fun WidgetsAndSystemSection(
     val isId = lang == AppLanguage.INDONESIAN
     val tz = state.preferences.userSettings.selectedLocation?.timeZoneId ?: "UTC"
 
+    val isMac = osName.contains("macOS", ignoreCase = true)
+
     DesktopSurfaceCard(modifier = Modifier.fillMaxWidth()) {
         SectionHeading(
-            title = if (isId) "Widget Mengambang & Baki Sistem ($osName)" else "Desktop Widgets & $osName Integration",
+            title = when {
+                isMac && isId -> "Widget Desktop & Bilah Menu (macOS)"
+                isMac -> "Desktop Widgets & Menu Bar (macOS)"
+                isId -> "Widget Mengambang & Baki Sistem ($osName)"
+                else -> "Desktop Widgets & $osName Integration"
+            },
             subtitle = "Notifier: ${state.schedulerSnapshot.lastNotificationBackend.ifBlank { "Ready" }}",
         )
 
@@ -577,7 +586,11 @@ private fun WidgetsAndSystemSection(
         ToggleRow(if (isId) "Mode Widget Sholat Ringkas" else "Compact Prayer Widget Mode", state.preferences.prayerWidget.compactMode) {
             controller.togglePrayerWidgetCompact()
         }
-        ToggleRow(if (isId) "Selalu di Atas Jendela Lain" else "Prayer Widget Always on Top", state.preferences.prayerWidget.alwaysOnTop) {
+        ToggleRow(
+            if (isMac) (if (isId) "Apungkan Widget di Atas Jendela" else "Float Prayer Widget Above Windows")
+            else (if (isId) "Selalu di Atas Jendela Lain" else "Prayer Widget Always on Top"),
+            state.preferences.prayerWidget.alwaysOnTop,
+        ) {
             controller.togglePrayerWidgetAlwaysOnTop()
         }
         ToggleRow(if (isId) "Tampilkan Widget Fase Bulan" else "Show Moon Phase Widget", state.preferences.moonWidget.visible) {
@@ -596,10 +609,15 @@ private fun WidgetsAndSystemSection(
                 controller.setWidgetOpacity("sun", alpha)
             },
         )
-        ToggleRow(if (isId) "Kunci Posisi Widget" else "Lock Floating Widget Positions", state.preferences.prayerWidget.locked) {
+        ToggleRow(if (isId) "Kunci Posisi Widget" else "Lock Widget Positions", state.preferences.prayerWidget.locked) {
             controller.toggleWidgetLocked("prayer")
             controller.toggleWidgetLocked("moon")
             controller.toggleWidgetLocked("sun")
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            OutlinedButton(onClick = controller::resetWidgetPositions) {
+                Text(if (isId) "Reset Posisi Widget" else "Reset Widget Positions")
+            }
         }
         if (osName.contains("Ubuntu")) {
             Text(
@@ -611,12 +629,67 @@ private fun WidgetsAndSystemSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (isMac) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            val perm = remember(state.schedulerSnapshot.lastNotificationBackend, state.statusNotice) {
+                controller.notificationPermissionStatus()
+            }
+            val permLabel = when (perm) {
+                NotificationPermissionStatus.GRANTED -> if (isId) "Notification Center: Diizinkan" else "Notification Center: Allowed"
+                NotificationPermissionStatus.DENIED -> if (isId) "Notification Center: Dinonaktifkan di System Settings" else "Notification Center: Off in System Settings"
+                NotificationPermissionStatus.NOT_DETERMINED -> if (isId) "Notification Center: Belum diminta" else "Notification Center: Permission needed"
+                NotificationPermissionStatus.UNAVAILABLE -> if (isId) "Notification Center: Aktif di paket .app macOS" else "Notification Center: Active inside macOS app bundle"
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(permLabel, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = if (isId)
+                            "Notifikasi Adzan memakai tingkat Time Sensitive bila mode Fokus mengizinkannya."
+                        else
+                            "Adhan alerts use Time Sensitive delivery when Focus mode allows it.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (perm == NotificationPermissionStatus.NOT_DETERMINED) {
+                        Button(onClick = { controller.requestNotificationPermission() }) {
+                            Text(if (isId) "Izinkan" else "Allow")
+                        }
+                    }
+                    OutlinedButton(onClick = controller::openSystemNotificationSettings) {
+                        Text(if (isId) "Pengaturan Notifikasi" else "Notification Settings...")
+                    }
+                }
+            }
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
-        ToggleRow(if (isId) "Perkecil ke Tray saat Ditutup" else "Minimize to System Tray on Close", state.preferences.minimizeToTrayOnClose) {
+        ToggleRow(
+            when {
+                isMac && isId -> "Tetap Berjalan di Menu Bar saat Ditutup"
+                isMac -> "Keep Running in Menu Bar on Close"
+                isId -> "Perkecil ke Tray saat Ditutup"
+                else -> "Minimize to System Tray on Close"
+            },
+            state.preferences.minimizeToTrayOnClose,
+        ) {
             controller.setMinimizeToTray(it)
         }
         ToggleRow(if (isId) "Jalankan Otomatis saat Login" else "Launch Automatically at Login", state.preferences.launchAtLogin) {
             controller.setLaunchAtLogin(it)
+        }
+        if (isMac) {
+            ToggleRow(
+                if (isId) "Mulai Tersembunyi di Menu Bar" else "Start Minimized in Menu Bar",
+                state.preferences.startMinimizedAtLogin,
+            ) {
+                controller.setStartMinimizedAtLogin(it)
+            }
         }
 
         DropdownSettingRow(
@@ -738,10 +811,13 @@ private fun <T> DropdownSettingRow(
 }
 
 private fun pickLocalAudioFile(): String? {
+    if (DesktopOs.detect() == DesktopOs.MACOS) {
+        MacOsHelperBridge.pickAudioFile()?.let { return it }
+    }
     val dialog = FileDialog(null as Frame?, "Select Adhan Audio File", FileDialog.LOAD).apply {
         filenameFilter = FilenameFilter { _, name ->
             val lower = name.lowercase()
-            lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg") || lower.endsWith(".flac") || lower.endsWith(".au") || lower.endsWith(".aiff")
+            lower.endsWith(".mp3") || lower.endsWith(".m4a") || lower.endsWith(".wav") || lower.endsWith(".ogg") || lower.endsWith(".flac") || lower.endsWith(".au") || lower.endsWith(".aiff")
         }
         isVisible = true
     }

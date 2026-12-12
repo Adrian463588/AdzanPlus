@@ -104,11 +104,12 @@ class AstronomyEngine(
         val el = location.elevationMeters
         val timeZone = TimeZone.of(location.timeZoneId)
         val riseMillis = MoonMath.computeNextMoonRise(lat, lon, epochMillis, timeZone)
+        val setMillis = MoonMath.computeMoonSet(lat, lon, epochMillis, timeZone)
         val dist = MoonMath.computeMoonDistanceKm(epochMillis)
         return MoonState(
             position = MoonMath.computeMoonPosition(lat, lon, el, epochMillis),
             riseMillis = riseMillis,
-            setMillis = MoonMath.computeMoonSet(lat, lon, epochMillis, timeZone),
+            setMillis = setMillis,
             transitMillis = MoonMath.computeMoonTransit(lat, lon, epochMillis, timeZone),
             azimuthAtRise = riseMillis?.let { MoonMath.computeMoonPosition(lat, lon, el, it).azimuth },
             phase = MoonMath.computeMoonPhase(epochMillis),
@@ -116,7 +117,8 @@ class AstronomyEngine(
             ageInDays = MoonMath.computeMoonAgeInDays(epochMillis),
             distanceKm = dist,
             isApogee = dist > 404000.0,
-            isPerigee = dist < 365000.0
+            isPerigee = dist < 365000.0,
+            azimuthAtSet = setMillis?.let { MoonMath.computeMoonPosition(lat, lon, el, it).azimuth }
         )
     }
 

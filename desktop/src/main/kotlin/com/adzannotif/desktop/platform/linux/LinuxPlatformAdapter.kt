@@ -166,38 +166,68 @@ class LinuxAudioPlayer(
     private val fallback: JvmAudioPlayer,
 ) : DesktopAudioPlayer by fallback {
     private val activeProc = AtomicReference<Process?>(null)
+    private val cachedChimeWav: File? by lazy { LinuxIconExtractor.ensureChimeWav() }
 
     override fun playBundledResource(resourcePath: String, volumePercent: Int, onCompleted: () -> Unit): Result<Unit> {
-        val jvmRes = fallback.playBundledResource(resourcePath, volumePercent, onCompleted)
-        if (jvmRes.isSuccess) return jvmRes
+        if (fallback.isOutputSupported()) {
+            val jvmRes = fallback.playBundledResource(resourcePath, volumePercent, onCompleted)
+            if (jvmRes.isSuccess) return jvmRes
+        }
         val wavFile = LinuxIconExtractor.ensureWavTempForMp3(resourcePath)
-            ?: return jvmRes
+            ?: return Result.failure(IllegalArgumentException("Bundled audio resource unavailable: $resourcePath"))
         return playWithLinuxCli(wavFile, volumePercent, onCompleted)
     }
 
     override fun playCustomFile(filePath: String, volumePercent: Int, onCompleted: () -> Unit): Result<Unit> {
         val file = File(filePath)
         if (!file.exists()) return Result.failure(IllegalArgumentException("Audio file unavailable"))
-        if (file.extension.equals("mp3", ignoreCase = true) || file.extension.equals("wav", ignoreCase = true)) {
+        if (fallback.isOutputSupported() &&
+            (file.extension.equals("mp3", ignoreCase = true) || file.extension.equals("wav", ignoreCase = true))
+        ) {
             val jvmRes = fallback.playCustomFile(filePath, volumePercent, onCompleted)
             if (jvmRes.isSuccess) return jvmRes
-            if (file.extension.equals("wav", ignoreCase = true)) {
-                return playWithLinuxCli(file, volumePercent, onCompleted)
-            }
         }
-        return playWithLinuxCli(file, volumePercent, onCompleted)
+        val playableFile = if (file.extension.equals("mp3", ignoreCase = true)) {
+            LinuxIconExtractor.ensureWavTempForMp3File(file) ?: file
+        } else {
+            file
+        }
+        return playWithLinuxCli(playableFile, volumePercent, onCompleted)
+    }
+
+    override fun playChime(volumePercent: Int): Result<Unit> {
+        if (fallback.isOutputSupported()) {
+            val res = fallback.playChime(volumePercent)
+            if (res.isSuccess) return res
+        }
+        val wav = cachedChimeWav ?: return Result.failure(IllegalStateException("Unable to synthesize chime WAV"))
+        return playWithLinuxCli(wav, volumePercent) {}
     }
 
     private fun playWithLinuxCli(file: File, volumePercent: Int, onCompleted: () -> Unit): Result<Unit> {
         stop()
         val paVol = ((volumePercent.coerceIn(0, 100) / 100.0) * 65536.0).toInt().coerceIn(0, 65536)
-        val candidates = listOf(
-            listOf("pw-play", "--volume", "%.2f".format(volumePercent.coerceIn(0, 100) / 100.0), file.absolutePath),
-            listOf("paplay", "--volume=$paVol", file.absolutePath),
-            listOf("aplay", file.absolutePath),
-        )
+        val pulseActive = !System.getenv("PULSE_SERVER").isNullOrBlank()
+        val paplayCmd = listOf("paplay", "--volume=$paVol", file.absolutePath)
+        val pwPlayCmd = listOf("pw-play", "--volume", "%.2f".format(volumePercent.coerceIn(0, 100) / 100.0), file.absolutePath)
+        val aplayCmd = listOf("aplay", file.absolutePath)
+        val candidates = if (pulseActive) {
+            listOf(paplayCmd, pwPlayCmd, aplayCmd)
+        } else {
+            listOf(pwPlayCmd, paplayCmd, aplayCmd)
+        }
         for (cmd in candidates) {
-            val started = runCatching { ProcessBuilder(cmd).start() }.getOrNull() ?: continue
+            val started = runCatching {
+                ProcessBuilder(cmd)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .start()
+            }.getOrNull() ?: continue
+            // Confirm backend didn't immediately abort (e.g., pw-play when PipeWire daemon is stopped)
+            val exitedEarly = runCatching { started.waitFor(50L, TimeUnit.MILLISECONDS) }.getOrDefault(false)
+            if (exitedEarly && runCatching { started.exitValue() }.getOrDefault(1) != 0) {
+                continue
+            }
             activeProc.set(started)
             thread(isDaemon = true, name = "linux-cli-audio") {
                 runCatching { started.waitFor() }

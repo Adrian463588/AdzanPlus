@@ -60,6 +60,10 @@ data class SharedUserSettings(
     val language: AppLanguage = AppLanguage.ENGLISH,
     val useAutoLocation: Boolean = false,
     val selectedLocation: SharedLocationInfo? = null,
+    val customFajrAngle: Double = 18.0,
+    val customIshaAngle: Double = 18.0,
+    val customIshaInterval: Int = 0,
+    val customMaghribAngle: Double = 0.0,
 ) {
     fun toPrayerAdjustments(): PrayerAdjustments = PrayerAdjustments(
         imsak = ihtiyatMinutes,
@@ -260,6 +264,7 @@ data class SharedMoonInfo(
     val isApogee: Boolean,
     val isPerigee: Boolean,
     val nextRiseMillis: Long? = null,
+    val azimuthAtSet: Double? = null,
 )
 
 data class SharedSunInfo(

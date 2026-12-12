@@ -642,13 +642,28 @@ fun MonthlyScheduleScreen(
                                     Desktop.getDesktop().browse(htmlPath.toUri())
                                     true
                                 } else {
-                                    ProcessBuilder("xdg-open", htmlPath.toAbsolutePath().toString()).start()
+                                    val opener = when (com.adzannotif.desktop.platform.DesktopOs.detect()) {
+                                        com.adzannotif.desktop.platform.DesktopOs.MACOS -> "open"
+                                        com.adzannotif.desktop.platform.DesktopOs.LINUX -> "xdg-open"
+                                        com.adzannotif.desktop.platform.DesktopOs.WINDOWS -> "cmd"
+                                    }
+                                    val cmd = if (opener == "cmd") {
+                                        listOf("cmd", "/c", "start", "", htmlPath.toAbsolutePath().toString())
+                                    } else {
+                                        listOf(opener, htmlPath.toAbsolutePath().toString())
+                                    }
+                                    ProcessBuilder(cmd).start()
                                     true
                                 }
                             }.getOrElse {
                                 runCatching {
-                                    ProcessBuilder("xdg-open", htmlPath.toAbsolutePath().toString()).start()
-                                    true
+                                    if (com.adzannotif.desktop.platform.DesktopOs.detect() == com.adzannotif.desktop.platform.DesktopOs.MACOS) {
+                                        ProcessBuilder("open", htmlPath.toAbsolutePath().toString()).start()
+                                        true
+                                    } else {
+                                        ProcessBuilder("xdg-open", htmlPath.toAbsolutePath().toString()).start()
+                                        true
+                                    }
                                 }.getOrDefault(false)
                             }
                             val msg = if (opened) {

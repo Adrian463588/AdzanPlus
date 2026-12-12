@@ -65,6 +65,8 @@ import com.adzannotif.desktop.application.DesktopAppController
 import com.adzannotif.desktop.application.DesktopUiState
 import com.adzannotif.desktop.application.ObservatorySubTab
 import com.adzannotif.desktop.data.WidgetGeometry
+import com.adzannotif.desktop.platform.DesktopOs
+import com.adzannotif.desktop.platform.macos.MacOsWindowIntegrator
 import com.adzannotif.shared.domain.AppLanguage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -229,8 +231,14 @@ private fun FloatingWidgetWindow(
         resizable = false,
         alwaysOnTop = geometry.alwaysOnTop,
         focusable = false,
-        content = content,
-    )
+    ) {
+        LaunchedEffect(window, geometry.alwaysOnTop) {
+            if (DesktopOs.detect() == DesktopOs.MACOS) {
+                MacOsWindowIntegrator.configureWidgetWindow(window, geometry.alwaysOnTop)
+            }
+        }
+        content()
+    }
 }
 
 @Composable

@@ -102,13 +102,13 @@ object DesktopVerificationRunner {
 
         controller.start()
 
-        fun awaitDelivered(needle: String): Boolean {
+        fun awaitDelivered(predicate: (String) -> Boolean): Boolean {
             val deadline = System.currentTimeMillis() + 6_000L
             while (System.currentTimeMillis() < deadline) {
-                if (store.load().deliveredKeys.any { it.contains(needle) }) return true
+                if (store.load().deliveredKeys.any(predicate)) return true
                 Thread.sleep(150L)
             }
-            return store.load().deliveredKeys.any { it.contains(needle) }
+            return store.load().deliveredKeys.any(predicate)
         }
 
         // 2. Schedule & fire a live PRE-ADHAN reminder via real wall-clock timer (1.2s lead)
@@ -117,7 +117,7 @@ object DesktopVerificationRunner {
         val snapPre = controller.scheduler.reconcile("verify-pre-adhan")
         println("[VERIFY] Scheduled nextWake=${snapPre.nextWakeAtEpochMillis} (target pre-adhan=$preReminderTriggerMs)")
 
-        val deliveredPre = awaitDelivered("PRE_ADHAN_${Prayer.FAJR.name}")
+        val deliveredPre = awaitDelivered { it.contains("_PRE_ADHAN_${Prayer.FAJR.name}_") }
         println("[VERIFY] Live Pre-Adhan fired=$deliveredPre activeAlert=${controller.scheduler.snapshot.value.activeAlert?.title}")
 
         // 3. Schedule & fire a live EXACT ADHAN alert + real bundled MP3 playback
@@ -125,7 +125,7 @@ object DesktopVerificationRunner {
         jumpTo(Instant.fromEpochMilliseconds(adhanTriggerMs - 1_200L))
         controller.scheduler.reconcile("verify-adhan")
 
-        val deliveredAdhan = awaitDelivered("ADHAN_${Prayer.FAJR.name}")
+        val deliveredAdhan = awaitDelivered { it.contains("_ADHAN_${Prayer.FAJR.name}_") && !it.contains("PRE_ADHAN") }
         val audioPlaying = platform.audioPlayer.isPlaying()
         println("[VERIFY] Live Adhan fired=$deliveredAdhan audioPlaying=$audioPlaying backend=${controller.scheduler.snapshot.value.lastNotificationBackend}")
         controller.stopActiveAdhan()
@@ -138,7 +138,7 @@ object DesktopVerificationRunner {
         if (ghStart != null) {
             jumpTo(Instant.fromEpochMilliseconds(ghStart - 1_200L))
             controller.scheduler.reconcile("verify-celestial")
-            deliveredCelestial = awaitDelivered("CELESTIAL")
+            deliveredCelestial = awaitDelivered { it.contains("CELESTIAL") }
         }
         println("[VERIFY] Live Celestial Golden Hour fired=$deliveredCelestial sunPhase=${sunInfo.currentPhase} moonPhase=${moonInfo.phaseName}")
 
@@ -210,11 +210,12 @@ object DesktopVerificationRunner {
         return if (passed) 0 else 1
     }
 
-    fun renderAllScreenshots(outputDir: Path): Int {
+    fun renderAllScreenshots(outputDir: Path, targetOs: DesktopOs? = null): Int {
         Files.createDirectories(outputDir)
-        val statePath = Files.createTempDirectory("adzanotif-shots-").resolve("state.json")
+        val statePath = Files.createTempDirectory("adzanotif-shots-").resolve("config.json")
         val store = DesktopPreferencesStore(statePath)
         val platform = DesktopPlatformFactory.create()
+        val effectiveOs = targetOs ?: platform.os
         val fixedClock = object : Clock {
             override fun now(): Instant = Instant.parse("2026-12-12T10:25:00Z") // 17:25 WIB (Golden Hour / Pre-Maghrib in Yogyakarta)
         }
@@ -249,7 +250,7 @@ object DesktopVerificationRunner {
             ) {
                 DesktopMainShell(
                     state = snapshotState,
-                    os = platform.os,
+                    os = effectiveOs,
                     controller = controller,
                     clock = fixedClock,
                 )
@@ -267,6 +268,7 @@ object DesktopVerificationRunner {
         renderShell(DesktopTab.OBSERVATORY, subTab = ObservatorySubTab.STAR_MAP, theme = SharedThemeMode.DARK, fileName = "desktop_observatory_starmap.png")
         renderShell(DesktopTab.HIJRI_CALENDAR, theme = SharedThemeMode.LIGHT, fileName = "desktop_hijri_calendar.png")
         renderShell(DesktopTab.SETTINGS, settingsTab = SettingsSectionTab.PRAYERS_REMINDERS, theme = SharedThemeMode.LIGHT, fileName = "desktop_settings_prayers.png")
+        renderShell(DesktopTab.SETTINGS, settingsTab = SettingsSectionTab.WIDGETS_SYSTEM, theme = SharedThemeMode.LIGHT, fileName = "desktop_settings_widgets.png")
 
         // Render floating desktop widgets
         controller.setThemeMode(SharedThemeMode.LIGHT)

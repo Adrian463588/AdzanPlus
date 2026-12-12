@@ -72,6 +72,7 @@ class AstronomyCalculator(
             distanceKm = state.distanceKm,
             isApogee = state.isApogee,
             isPerigee = state.isPerigee,
+            azimuthAtSet = state.azimuthAtSet,
         )
     }
 
