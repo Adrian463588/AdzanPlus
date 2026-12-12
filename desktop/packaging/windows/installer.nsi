@@ -6,13 +6,13 @@ Unicode True
   !define APP_NAME "AdzanNotif Desktop"
 !endif
 !ifndef APP_VERSION
-  !define APP_VERSION "2.3.0"
+  !define APP_VERSION "2.3.1"
 !endif
 !ifndef SOURCE_DIR
   !define SOURCE_DIR "..\..\build\compose\binaries\main\app\AdzanNotif Desktop"
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "..\..\build\compose\binaries\main\nsis\AdzanNotif Desktop-${APP_VERSION}-setup.exe"
+  !define OUT_FILE "..\..\build\compose\binaries\main\nsis\AdzanNotif-Desktop-${APP_VERSION}-setup.exe"
 !endif
 !ifndef ICON_FILE
   !define ICON_FILE "..\..\src\main\resources\icons\app_icon.ico"

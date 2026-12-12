@@ -58,7 +58,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg, TargetFormat.Deb)
             packageName = "AdzanNotif Desktop"
-            packageVersion = "2.3.0"
+            packageVersion = "2.3.1"
             description = "Offline-first Islamic prayer times, Adhan alerts, desktop widgets, and astronomical observatory"
             vendor = "AdzanNotif"
 
@@ -91,7 +91,7 @@ compose.desktop {
                 menuGroup = "Utility"
                 appCategory = "Utility"
                 shortcut = true
-                debPackageVersion = "2.3.0"
+                debPackageVersion = "2.3.1"
                 iconFile.set(project.file("src/main/resources/icons/app_icon.png"))
             }
         }
@@ -110,7 +110,7 @@ tasks.register("packageNsis") {
 
     inputs.dir(appImageDir)
     inputs.file(nsiScript)
-    outputs.file(nsisDir.map { it.file("AdzanNotif Desktop-2.3.0-setup.exe") })
+    outputs.file(nsisDir.map { it.file("AdzanNotif-Desktop-2.3.1-setup.exe") })
 
     doLast {
         val localAppData = System.getenv("LOCALAPPDATA")
@@ -127,11 +127,12 @@ tasks.register("packageNsis") {
 
         val outFolder = nsisDir.get().asFile
         outFolder.mkdirs()
-        val outFile = outFolder.resolve("AdzanNotif Desktop-2.3.0-setup.exe")
+        val outFile = outFolder.resolve("AdzanNotif-Desktop-2.3.1-setup.exe")
 
         val proc = ProcessBuilder(
             makensis,
             "/V2",
+            "/DAPP_VERSION=2.3.1",
             "/DSOURCE_DIR=${appImageDir.get().asFile.absolutePath}",
             "/DOUT_FILE=${outFile.absolutePath}",
             "/DICON_FILE=${iconFile.asFile.absolutePath}",
@@ -142,4 +143,15 @@ tasks.register("packageNsis") {
             error("makensis failed with exit code $exitCode")
         }
     }
+}
+
+tasks.register<Zip>("packagePortableZip") {
+    group = "compose desktop"
+    description = "Packages the Windows standalone distributable image as a portable ZIP archive."
+    dependsOn("createDistributable")
+    from(layout.buildDirectory.dir("compose/binaries/main/app/AdzanNotif Desktop")) {
+        into("AdzanNotif-Desktop-2.3.1")
+    }
+    destinationDirectory.set(layout.buildDirectory.dir("compose/binaries/main/portable"))
+    archiveFileName.set("AdzanNotif-Desktop-2.3.1-win64-portable.zip")
 }

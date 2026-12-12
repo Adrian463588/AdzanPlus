@@ -488,6 +488,6 @@ class NominatimGeocoder(
     }
 
     companion object {
-        const val USER_AGENT = "AdzanNotif-Desktop/2.3.0 (https://adzannotif.local; desktop-geocoder)"
+        const val USER_AGENT = "AdzanNotif-Desktop/2.3.1 (https://adzannotif.local; desktop-geocoder)"
     }
 }

@@ -160,6 +160,7 @@ fun DesktopMainShell(
                             if (!hasLocation && state.activeTab != DesktopTab.SETTINGS) {
                                 NoLocationSelectedEmptyState(
                                     isId = isId,
+                                    os = os,
                                     onChooseLocation = { controller.openLocationDialog(true) },
                                     onOpenSettings = { controller.selectTab(DesktopTab.SETTINGS) },
                                 )
@@ -184,6 +185,7 @@ fun DesktopMainShell(
                 currentLocation = state.preferences.userSettings.selectedLocation,
                 language = lang,
                 themeMode = state.preferences.userSettings.themeMode,
+                os = os,
                 geocoder = controller.geocoder,
                 tileRepository = controller.tileRepository,
                 onDetectGps = controller::detectCurrentLocation,
@@ -364,7 +366,7 @@ private fun DesktopTopMenuBar(
                 DesktopOs.MACOS -> "macOS"
             }
             Text(
-                text = if (isId) "$osTag • Offline • Ctrl+, Pengaturan" else "$osTag • Offline • Ctrl+, Settings",
+                text = if (isId) "$osTag • Lokal • Ctrl+, Pengaturan" else "$osTag • Local Engine • Ctrl+, Settings",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -406,9 +408,9 @@ private fun ExpandedDesktopSidebar(
 ) {
     val isId = lang == AppLanguage.INDONESIAN
     val osSubtitle = when (os) {
-        DesktopOs.LINUX -> if (isId) "Ubuntu Desktop • Offline" else "Ubuntu Desktop • Offline"
-        DesktopOs.WINDOWS -> "Windows Desktop • Offline"
-        DesktopOs.MACOS -> "macOS Desktop • Offline"
+        DesktopOs.LINUX -> if (isId) "Ubuntu Desktop • Mesin Lokal" else "Ubuntu Desktop • Local Engine"
+        DesktopOs.WINDOWS -> if (isId) "Windows Desktop • Mesin Lokal" else "Windows Desktop • Local Engine"
+        DesktopOs.MACOS -> if (isId) "macOS Desktop • Mesin Lokal" else "macOS Desktop • Local Engine"
     }
     val navItems = listOf(
         Triple(DesktopTab.TODAY, Icons.Rounded.Home, "Ctrl+1"),
@@ -833,9 +835,16 @@ private fun DesktopHelpDialog(
 @Composable
 private fun NoLocationSelectedEmptyState(
     isId: Boolean,
+    os: DesktopOs,
     onChooseLocation: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
+    val osName = when (os) {
+        DesktopOs.LINUX -> "Ubuntu"
+        DesktopOs.MACOS -> "macOS"
+        DesktopOs.WINDOWS -> "Windows"
+    }
+    val cityCount = com.adzannotif.shared.domain.OfflineCityCatalog.allCities.size
     Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         DesktopSurfaceCard(modifier = Modifier.width(520.dp)) {
             Text(
@@ -845,9 +854,9 @@ private fun NoLocationSelectedEmptyState(
             )
             Text(
                 if (isId)
-                    "Pilih titik di peta, gunakan lokasi Windows, atau pilih dari 98 kota offline. Seluruh jadwal sholat, kiblat, dan astronomi dihitung lokal di perangkat Anda."
+                    "Pilih titik di peta, gunakan lokasi $osName, atau pilih dari $cityCount kota offline. Seluruh jadwal sholat, kiblat, dan astronomi dihitung lokal di perangkat Anda."
                 else
-                    "Pick your neighborhood on the map, use Windows location, or choose from 98 offline cities. Prayer times, Qibla, and sky charts run locally on your machine.",
+                    "Pick your neighborhood on the map, use $osName location, or choose from $cityCount offline cities. Prayer times, Qibla, and sky charts run locally on your machine.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
